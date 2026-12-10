@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>be;school | مدرسة البرمجة - الدرس 5-1: طرق جمع البيانات</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        beschool: {
+                            orange: '#FF5500',
+                            orangeDark: '#E04A00',
+                            orangeLight: '#FFF4ED',
+                            navy: '#0B1B48',
+                            navyLight: '#14285D',
+                            navyDark: '#07112E',
+                            slate: '#334155',
+                            muted: '#64748B',
+                            border: '#E2E8F0',
+                            bg: '#F8FAFC',
+                            card: '#FFFFFF'
+                        }
+                    },
+                    fontFamily: {
+                        cairo: ['Cairo', 'Segoe UI', 'Tahoma', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome 6 CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #F8FAFC;
+            color: #0B1B48;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .flashcard-inner {
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FF5500;
+        }
+
+        .main-top-tab {
+            position: relative;
+            transition: all 0.25s ease;
+        }
+        .main-top-tab.active {
+            color: #FF5500;
+            background-color: #FFFFFF;
+            border-bottom: 3.5px solid #FF5500;
+            font-weight: 800;
+        }
+        .main-top-tab:not(.active) {
+            color: #64748B;
+            background-color: transparent;
+            border-bottom: 3.5px solid transparent;
+        }
+        .main-top-tab:not(.active):hover {
+            color: #0B1B48;
+            background-color: #F1F5F9;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .lab-pill { padding: .45rem .8rem; border-radius: .75rem; border-width: 2px; font-weight: 900; font-size: 12px; transition: all .2s; }
+        .dot { width: 14px; height: 14px; border-radius: 9999px; display: inline-block; transition: all .35s ease; }
+        .dot.pick { box-shadow: 0 0 0 2.5px #0B1B48, 0 0 0 4.5px #FF5500; transform: scale(1.25); }
+        .dot.dim { opacity: .28; }
+        .bar-fill { transition: width .6s cubic-bezier(.4,0,.2,1); }
+        .tf-btn, .ex-btn { transition: all .2s; }
+    </style>
+</head>
+
+<body class="min-h-screen bg-slate-900 antialiased selection:bg-orange-500 selection:text-white font-sans">
+
+    <!-- 1. الشاشة الافتتاحية الأولى (#screen-landing) -->
+    <div id="screen-landing" class="min-h-screen flex flex-col bg-[#0d1527] fade-in">
+        <div class="w-full bg-[#0d1527] text-white px-4 py-3 border-b border-slate-800/80 flex items-center justify-between">
+            <button onclick="window.close()" class="w-9 h-9 rounded-full bg-slate-800/90 text-slate-300 hover:text-white flex items-center justify-center transition" title="إغلاق">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+            <span class="text-xs sm:text-sm font-bold text-slate-200 tracking-wide">مراجعة الدرس 5-1 - Be School</span>
+            <button class="w-9 h-9 rounded-full bg-slate-800/90 text-slate-300 hover:text-white flex items-center justify-center transition" title="خيارات">
+                <i class="fa-solid fa-ellipsis text-sm"></i>
+            </button>
+        </div>
+
+        <div class="bg-gradient-to-b from-white via-orange-50/20 to-white pt-10 pb-12 px-4 sm:px-6 text-center border-b border-slate-200/60">
+            <div class="max-w-md mx-auto space-y-4">
+                <div class="inline-flex flex-col items-center select-none">
+                    <div dir="ltr" class="flex items-baseline font-black text-4xl sm:text-5xl tracking-tight leading-none">
+                        <span class="text-beschool-orange font-black">be</span><span class="text-beschool-orange font-black">;</span><span class="text-beschool-navy font-black">school</span>
+                    </div>
+                    <span class="text-sm font-black text-beschool-navy tracking-wider mt-1.5">مدرسة البرمجة</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black text-[#0B1B48] leading-tight pt-2">منصة Be School للمراجعة التفاعلية</h1>
+                <p class="text-xs text-slate-500 font-bold max-w-xs mx-auto">البرمجة والذكاء الاصطناعي • الصف الثاني الثانوي 2026/2027 • الترم الثاني</p>
+            </div>
+        </div>
+
+        <div class="flex-grow flex flex-col justify-center max-w-md w-full mx-auto px-4 py-8 space-y-5">
+            <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-100 text-center space-y-4">
+                <div class="inline-flex items-center gap-1.5 bg-orange-100 text-beschool-orange px-3 py-1 rounded-full text-xs font-black">
+                    <i class="fa-solid fa-bullhorn"></i>
+                    <span>الفصل الخامس: جمع البيانات وتنقيتها • الدرس 5-1</span>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-black text-beschool-navy leading-snug">طرق جمع البيانات</h2>
+                <p class="text-xs text-slate-500 leading-relaxed font-medium">
+                    البيانات الأولية والثانوية، المجتمع الإحصائي والعينة، المعاينة العشوائية البسيطة والطبقية، وتحيز أخذ العينات.
+                </p>
+                <div class="pt-2">
+                    <button onclick="goToNameEntryScreen()" class="w-full py-3.5 px-6 rounded-2xl bg-beschool-orange hover:bg-beschool-orangeDark text-white font-black text-base shadow-lg shadow-orange-500/30 active:scale-[0.98] transition flex items-center justify-center gap-2">
+                        <span>ابدأ المراجعة</span>
+                        <span class="text-lg">🎯</span>
+                    </button>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-md text-center">
+                <p class="text-[11px] sm:text-xs text-slate-600 font-bold leading-relaxed">مرحباً بك في الدرس الأول من الفصل الخامس لمادة البرمجة والذكاء الاصطناعي (الترم الثاني).</p>
+            </div>
+        </div>
+        <div class="py-4 text-center text-[11px] text-slate-400">be;school © مدرسة البرمجة 2026/2027</div>
+    </div>
+
+    <!-- 2. شاشة تسجيل اسم الطالب (#screen-name-entry) -->
+    <div id="screen-name-entry" class="hidden min-h-screen flex flex-col bg-[#0d1527] fade-in">
+        <div class="w-full bg-[#0d1527] text-white px-4 py-3 border-b border-slate-800/80 flex items-center justify-between">
+            <button onclick="goToLandingScreen()" class="w-9 h-9 rounded-full bg-slate-800/90 text-slate-300 hover:text-white flex items-center justify-center transition" title="رجوع">
+                <i class="fa-solid fa-arrow-right text-sm"></i>
+            </button>
+            <span class="text-xs sm:text-sm font-bold text-slate-200">تسجيل اسم الطالب</span>
+            <div class="w-9"></div>
+        </div>
+        <div class="flex-grow flex items-center justify-center p-4">
+            <div class="max-w-md w-full bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-6">
+                <div class="text-center space-y-2">
+                    <div class="w-16 h-16 rounded-2xl bg-orange-100 text-beschool-orange mx-auto flex items-center justify-center text-2xl shadow-inner">
+                        <i class="fa-solid fa-pen-ruler"></i>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-black text-beschool-navy">سجل اسمك للمتابعة</h3>
+                    <p class="text-xs text-slate-500 font-medium">أدخل اسمك لعرض نتيجتك وتقييمك في اختبار طرق جمع البيانات (50 سؤالاً)</p>
+                </div>
+                <div class="space-y-2 text-right">
+                    <label for="studentNameInput" class="block text-xs font-black text-beschool-navy">اسم الطالب / الطالبة:</label>
+                    <div class="relative">
+                        <input type="text" id="studentNameInput" dir="rtl" placeholder="اكتب اسمك هنا..." maxlength="40"
+                            onkeypress="if(event.key === 'Enter') startPlatformWithStudentName()"
+                            class="w-full py-3.5 pr-11 pl-4 rounded-xl border-2 border-slate-200 focus:border-beschool-orange focus:outline-none text-sm font-bold text-beschool-navy placeholder:text-slate-400 transition" />
+                        <i class="fa-regular fa-id-card absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    </div>
+                    <div id="nameErrorAlert" class="hidden text-[11px] font-bold text-rose-600 flex items-center gap-1 mt-1">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span>يرجى إدخال اسمك للمتابعة!</span>
+                    </div>
+                </div>
+                <button onclick="startPlatformWithStudentName()" class="w-full py-3.5 px-6 rounded-2xl bg-beschool-orange hover:bg-beschool-orangeDark text-white font-black text-sm sm:text-base shadow-lg shadow-orange-500/30 active:scale-[0.98] transition flex items-center justify-center gap-2">
+                    <span>دخول المنصة والمراجعة</span>
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. المنصة التعليمية الرئيسية (#screen-main-platform) -->
+    <div id="screen-main-platform" class="hidden min-h-screen flex flex-col bg-[#F8FAFC] fade-in">
+        <header class="sticky top-0 z-50 bg-white border-b border-beschool-border shadow-xs">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="h-20 flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div class="flex flex-col select-none cursor-pointer group items-center sm:items-start" onclick="switchNavTab('study')">
+                            <div dir="ltr" class="flex items-baseline font-black text-3xl sm:text-4xl tracking-tight leading-none">
+                                <span class="text-beschool-orange font-black">be</span><span class="text-beschool-orange font-black">;</span><span class="text-beschool-navy font-black">school</span>
+                            </div>
+                            <span class="text-xs sm:text-sm font-black text-beschool-navy tracking-wider mt-1 text-center w-full group-hover:text-beschool-orange transition-colors">مدرسة البرمجة</span>
+                        </div>
+                        <div class="hidden md:block h-10 w-px bg-beschool-border mr-2"></div>
+                        <div class="hidden md:flex flex-col">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-orange-50 text-beschool-orange border border-orange-200/80 w-fit">
+                                <i class="fa-solid fa-graduation-cap text-[10px]"></i>
+                                منهج الحاسب والذكاء الاصطناعي 2026/2027
+                            </span>
+                            <span class="text-xs font-bold text-beschool-slate mt-1">الصف الثاني الثانوي • الفصل الخامس: جمع البيانات وتنقيتها</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <div class="flex items-center gap-2 bg-orange-50/80 border border-orange-200 px-3 py-1.5 rounded-xl">
+                            <i class="fa-solid fa-user-check text-beschool-orange text-xs"></i>
+                            <span id="headerStudentName" class="text-xs font-black text-beschool-navy max-w-[110px] sm:max-w-xs truncate">طالب Be School</span>
+                        </div>
+                        <button onclick="exitToLanding()" title="خروج" class="p-2.5 rounded-xl border border-beschool-border hover:bg-rose-50 hover:text-rose-600 text-beschool-slate text-xs font-bold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
+                            <span class="hidden sm:inline">خروج</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-slate-50 border-t border-beschool-border">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <nav class="flex items-center justify-center sm:justify-start gap-1 sm:gap-3 text-xs sm:text-base font-bold overflow-x-auto py-1">
+                        <button id="tabNav-study" onclick="switchNavTab('study')" class="main-top-tab active flex-1 sm:flex-initial py-3 px-3 sm:px-5 rounded-t-xl flex items-center justify-center gap-2 shrink-0">
+                            <i class="fa-solid fa-book-open text-sm sm:text-base"></i><span>1. الشرح التفاعلي</span>
+                        </button>
+                        <button id="tabNav-revision" onclick="switchNavTab('revision')" class="main-top-tab flex-1 sm:flex-initial py-3 px-3 sm:px-5 rounded-t-xl flex items-center justify-center gap-2 shrink-0">
+                            <i class="fa-solid fa-layer-group text-sm sm:text-base"></i><span>2. المراجعة السريعة</span>
+                        </button>
+                        <button id="tabNav-book-solutions" onclick="switchNavTab('book-solutions')" class="main-top-tab flex-1 sm:flex-initial py-3 px-3 sm:px-5 rounded-t-xl flex items-center justify-center gap-2 shrink-0">
+                            <i class="fa-solid fa-book-bookmark text-sm sm:text-base text-beschool-orange"></i><span>3. حل تمارين الكتاب</span>
+                        </button>
+                        <button id="tabNav-questions" onclick="switchNavTab('questions')" class="main-top-tab flex-1 sm:flex-initial py-3 px-3 sm:px-5 rounded-t-xl flex items-center justify-center gap-2 shrink-0">
+                            <i class="fa-solid fa-circle-question text-sm sm:text-base"></i><span>4. الاختبار (50 سؤالاً)</span>
+                        </button>
+                    </nav>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+            <!-- Banner Header -->
+            <div class="bg-white rounded-2xl p-5 sm:p-7 border border-beschool-border shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-1.5">
+                    <div class="flex items-center gap-2 text-xs font-bold text-beschool-muted">
+                        <span>الفصل الخامس: جمع البيانات وتنقيتها</span>
+                        <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                        <span class="text-beschool-orange font-black">الدرس 5-1</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl lg:text-3xl font-black text-beschool-navy">طرق جمع البيانات</h1>
+                    <p class="text-xs sm:text-sm text-beschool-muted">كيف تجمع بيانات يمكنك الوثوق بها؟ وكيف يمكن لعدد قليل من الأفراد (عينة) أن يمثلوا مجتمعاً كاملاً بعدالة؟</p>
+                </div>
+                <button onclick="switchNavTab('questions')" class="px-5 py-2.5 rounded-xl bg-beschool-orange hover:bg-beschool-orangeDark text-white text-xs sm:text-sm font-black flex items-center gap-2 shadow-xs transition shrink-0">
+                    <i class="fa-solid fa-pen-to-square"></i><span>دخول الاختبار (50 سؤالاً)</span>
+                </button>
+            </div>
+
+            <!-- ========================================================================= -->
+            <!-- 1. تبويب الشرح (STUDY TAB) -->
+            <!-- ========================================================================= -->
+            <div id="pane-study" class="space-y-6">
+                <!-- فكرة مدخل الدرس -->
+                <div class="bg-gradient-to-r from-beschool-navy via-beschool-navyLight to-[#1e3a8a] text-white rounded-3xl p-6 sm:p-8 shadow-md relative overflow-hidden">
+                    <div class="relative z-10 space-y-3">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-black bg-beschool-orange text-white shadow-xs">
+                            <i class="fa-solid fa-bullseye"></i>
+                            <span>الفكرة الأساسية للدرس: التحليل الجيد يبدأ بجمع جيد!</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl lg:text-3xl font-black leading-snug">
+                            إذا كانت البيانات التي جمعتها <span class="text-orange-300">خاطئة من البداية</span>، فإن أدق تحليل سيعطيك نتيجة خاطئة… لكنها تبدو واثقة جداً!
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed max-w-3xl">
+                            للإجابة عن أي سؤال باستخدام البيانات، يجب أن تقرر أولاً: هل ستجمع البيانات <strong class="text-white">بنفسك</strong> (بيانات أولية) أم ستستخدم بيانات <strong class="text-white">موجودة مسبقاً</strong> (بيانات ثانوية)؟ وإذا كان عدد الأفراد الذين تريد دراستهم كبيراً جداً، فستختار منهم <strong class="text-white">عينة</strong>. وكلما كانت طريقة اختيار العينة <strong class="text-white">أفضل وأقل تحيزاً</strong>، زادت ثقتك في إمكانية تعميم نتيجتها على الجميع، مع مراعاة حجم العينة وتصميم الدراسة وعدم اليقين.
+                        </p>
+                        <div class="p-3 rounded-xl bg-white/10 border border-white/20 text-xs sm:text-sm font-bold">
+                            <i class="fa-solid fa-circle-question text-beschool-orange ml-1"></i>
+                            السؤال الرئيسي: كيف تجمع بيانات يمكنك الوثوق بها، وكيف يمكن لعينة صغيرة أن تمثل مجتمعاً إحصائياً كاملاً بعدالة؟
+                        </div>
+                    </div>
+                </div>
+
+                <!-- أهداف التعلم -->
+                <div class="bg-white rounded-2xl p-5 border border-beschool-border shadow-xs space-y-3">
+                    <strong class="block text-beschool-navy font-black text-sm"><i class="fa-solid fa-flag-checkered ml-1 text-beschool-orange"></i> أهداف التعلم: في نهاية هذا الدرس ستكون قادراً على أن...</strong>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 font-bold">
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-2"><i class="fa-solid fa-check text-emerald-600 mt-1"></i><span>تميّز بين البيانات الأولية والثانوية، وتوضح الحالات التي يكون فيها كل نوع مناسباً.</span></div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-2"><i class="fa-solid fa-check text-emerald-600 mt-1"></i><span>تشرح آلية أخذ العينات، وتصف كيف يمكن أن يؤدي تحيز العينة إلى استنتاجات خاطئة رغم أنها تبدو واثقة.</span></div>
+                    </div>
+                </div>
+
+                <!-- خريطة الدرس -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-center text-xs">
+                    <div class="p-4 rounded-2xl bg-white border border-beschool-border shadow-xs space-y-1">
+                        <div class="w-10 h-10 mx-auto rounded-xl bg-orange-100 text-beschool-orange flex items-center justify-center text-lg"><i class="fa-solid fa-route"></i></div>
+                        <strong class="block text-beschool-navy font-black">مرحلة الجمع</strong>
+                        <span class="text-beschool-muted font-bold">أول خطوة في التحليل</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white border border-beschool-border shadow-xs space-y-1">
+                        <div class="w-10 h-10 mx-auto rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-lg"><i class="fa-solid fa-code-compare"></i></div>
+                        <strong class="block text-beschool-navy font-black">أولية / ثانوية</strong>
+                        <span class="text-beschool-muted font-bold">جديدة أم موجودة؟</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white border border-beschool-border shadow-xs space-y-1">
+                        <div class="w-10 h-10 mx-auto rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg"><i class="fa-solid fa-people-group"></i></div>
+                        <strong class="block text-beschool-navy font-black">المجتمع والعينة</strong>
+                        <span class="text-beschool-muted font-bold">عشوائية بسيطة • طبقية</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white border border-beschool-border shadow-xs space-y-1">
+                        <div class="w-10 h-10 mx-auto rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-lg"><i class="fa-solid fa-scale-unbalanced"></i></div>
+                        <strong class="block text-beschool-navy font-black">تحيز أخذ العينات</strong>
+                        <span class="text-beschool-muted font-bold">نتيجة واثقة… لكنها خاطئة</span>
+                    </div>
+                </div>
+
+                <!-- المحور الأول: مرحلة جمع البيانات -->
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-5">
+                    <div class="border-b border-beschool-border pb-3 flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-black bg-beschool-navy text-white px-2.5 py-0.5 rounded-md">المحور الأول</span>
+                            <h3 class="text-lg sm:text-xl font-black text-beschool-navy mt-1">مرحلة جمع البيانات: أول حلقة في السلسلة</h3>
+                        </div>
+                        <span class="text-xs font-bold text-beschool-muted hidden sm:inline">الجمع ← التنظيم ← التحليل</span>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-orange-50/60 border-2 border-orange-200 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2">
+                        <p><strong class="text-beschool-navy">تحليل البيانات</strong> يسير وفق تسلسل: <strong>الجمع ← التنظيم ← التحليل</strong>، وذلك كله <strong>بعد توضيح الغرض</strong> (ماذا نريد أن نعرف بالضبط؟).</p>
+                        <p><strong class="text-beschool-navy">جمع البيانات:</strong> هو <strong>المرحلة الأولى</strong>، وفيها يجب أن <strong>نخطط لما سيُجمع من بيانات وكيف</strong>، بما يتماشى مع غرض التحليل.</p>
+                        <p class="text-rose-800 font-bold"><i class="fa-solid fa-triangle-exclamation ml-1"></i> إذا كانت البيانات <strong>غير مناسبة للسؤال</strong> أو <strong>منخفضة الجودة</strong>، فقد تكون النتائج <strong>مضللة مهما كان التنظيم والتحليل دقيقين</strong>؛ لذلك تُعد طريقة الجمع مرحلة مهمة تؤثر بقوة في جودة التحليل.</p>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <strong class="text-beschool-orange font-black block mb-1"><i class="fa-solid fa-comments ml-1"></i> بعبارة أبسط</strong>
+                        تخيّل أنك تصنع كعكة: إذا كان الدقيق فاسداً، فلن تنجح الكعكة مهما كانت الوصفة دقيقة والفرن ممتازاً. البيانات هي «المكونات»، والتحليل هو «الوصفة». لذلك فإن أول سؤال تطرحه هو: <strong>هل هذه البيانات مناسبة لسؤالي أم لا؟</strong>
+                    </div>
+
+                    <!-- مختبر السلسلة -->
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-beschool-border space-y-4">
+                        <strong class="block text-beschool-navy font-black text-sm"><i class="fa-solid fa-flask ml-1 text-beschool-orange"></i> مختبر السلسلة: غيّر جودة «الجمع» ولاحظ كيف تتأثر النتيجة — حتى لو كان التحليل ممتازاً</strong>
+                        <p class="text-[11px] font-bold text-slate-500">الغرض: «كم ساعة يذاكر طلاب المدرسة في المتوسط يومياً؟»</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button id="pipeBtn-good" onclick="setPipe('good')" class="lab-pill"></button>
+                            <button id="pipeBtn-bad" onclick="setPipe('bad')" class="lab-pill"></button>
+                            <button id="pipeBtn-off" onclick="setPipe('off')" class="lab-pill"></button>
+                        </div>
+                        <div id="pipeFlow" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs"></div>
+                        <div id="pipeExplain" class="p-3 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm text-slate-700 font-bold leading-relaxed"></div>
+                    </div>
+                </div>
+
+                <!-- المحور الثاني: البيانات الأولية والثانوية -->
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-5">
+                    <div class="border-b border-beschool-border pb-3 flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-black bg-beschool-navy text-white px-2.5 py-0.5 rounded-md">المحور الثاني</span>
+                            <h3 class="text-lg sm:text-xl font-black text-beschool-navy mt-1">البيانات الأولية والبيانات الثانوية</h3>
+                        </div>
+                        <span class="text-xs font-bold text-beschool-muted hidden sm:inline">الجمع السليم = أساس البيانات الموثوقة</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                        <div class="p-5 rounded-2xl bg-blue-50/60 border-2 border-blue-200 space-y-2 text-right">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-black bg-blue-200 text-blue-900 px-2.5 py-0.5 rounded">البيانات الأولية • Primary</span>
+                                <i class="fa-solid fa-clipboard-list text-blue-700 text-lg"></i>
+                            </div>
+                            <p class="text-slate-700 leading-relaxed">بيانات <strong>يجمعها الباحث أو الفريق مباشرة</strong> لغرض الدراسة أو التحليل <strong>الحالي</strong>.</p>
+                            <p class="text-slate-700"><strong>أمثلة:</strong> الاستبيانات • المقابلات • الملاحظات • التجارب.</p>
+                            <p class="text-emerald-800 font-bold"><i class="fa-solid fa-plus ml-1"></i> يمكنك تصميم طريقة الجمع <strong>بما يناسب سؤالك تماماً</strong>.</p>
+                            <p class="text-rose-800 font-bold"><i class="fa-solid fa-minus ml-1"></i> قد يتطلب <strong>وقتاً وجهداً وتكلفة</strong>، وجودتها <strong>تعتمد على التصميم والتنفيذ</strong>.</p>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-purple-50/60 border-2 border-purple-200 space-y-2 text-right">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-black bg-purple-200 text-purple-900 px-2.5 py-0.5 rounded">البيانات الثانوية • Secondary</span>
+                                <i class="fa-solid fa-box-archive text-purple-700 text-lg"></i>
+                            </div>
+                            <p class="text-slate-700 leading-relaxed">بيانات <strong>موجودة مسبقاً</strong>، جُمعت <strong>لغرض سابق</strong> ثم <strong>يعاد استخدامها</strong>، سواء جمعها <strong>آخرون</strong> أو <strong>الباحث نفسه سابقاً</strong>.</p>
+                            <p class="text-slate-700"><strong>أمثلة:</strong> إحصاءات حكومية منشورة • تقارير • أبحاث منشورة • بيانات استطلاع قديم.</p>
+                            <p class="text-emerald-800 font-bold"><i class="fa-solid fa-plus ml-1"></i> <strong>توفر وقتاً وتكلفة</strong> (جاهزة، فلا تحتاج إلى جمعها من جديد).</p>
+                            <p class="text-rose-800 font-bold"><i class="fa-solid fa-minus ml-1"></i> يجب أن <strong>تفحص</strong>: طريقة جمعها • تعريفاتها • نقصها • تحيزاتها • مدى مناسبتها لسؤالك.</p>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right text-xs border border-slate-200 rounded-xl overflow-hidden">
+                            <thead class="bg-slate-100 text-beschool-navy font-black border-b border-slate-200">
+                                <tr><th class="p-3">وجه المقارنة</th><th class="p-3 text-blue-800">البيانات الأولية</th><th class="p-3 text-purple-800">البيانات الثانوية</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 text-slate-700">
+                                <tr><td class="p-3 font-black text-beschool-navy">من جمعها؟ ومتى؟</td><td class="p-3">الباحث نفسه، في الوقت الحالي، للسؤال الحالي</td><td class="p-3">موجودة مسبقاً لغرض سابق (آخرون أو الباحث نفسه سابقاً)</td></tr>
+                                <tr><td class="p-3 font-black text-beschool-navy">المناسبة للسؤال</td><td class="p-3">يمكن تصميمها لتناسب السؤال تماماً</td><td class="p-3">قد تناسب السؤال أو لا تناسبه</td></tr>
+                                <tr><td class="p-3 font-black text-beschool-navy">الوقت والتكلفة</td><td class="p-3">قد تتطلب وقتاً وجهداً وتكلفة</td><td class="p-3">قد توفر وقتاً وتكلفة</td></tr>
+                                <tr><td class="p-3 font-black text-beschool-navy">ما الذي يجب الانتباه إليه؟</td><td class="p-3">جودة التصميم والتنفيذ</td><td class="p-3">طريقة الجمع، التعريفات، النقص، التحيزات، المناسبة</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-700 leading-relaxed">
+                            <strong class="text-beschool-orange font-black block mb-1"><i class="fa-solid fa-comments ml-1"></i> بعبارة أبسط</strong>
+                            تريد معرفة الطعام المفضل لدى طلاب فصلك؟ إذا <strong>سألتهم بنفسك اليوم</strong> ← <strong class="text-blue-800">أولية</strong>. وإذا وجدت <strong>نتيجة استبيان أجرته المدرسة في العام الماضي</strong> واستخدمتها ← <strong class="text-purple-800">ثانوية</strong>. البيانات الأولية «مصممة» لتناسب سؤالك لكنها تتطلب جهداً، والثانوية «جاهزة» لكن يجب أن تتأكد أولاً من أنها تناسب سؤالك.
+                        </div>
+                        <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 text-slate-700 leading-relaxed">
+                            <strong class="text-amber-900 font-black block mb-1"><i class="fa-solid fa-triangle-exclamation ml-1"></i> فخ امتحان مهم</strong>
+                            • البيانات الأولية <strong>ليست موثوقة تلقائياً</strong>؛ فموثوقيتها تعتمد على جودة التصميم والتنفيذ.<br>
+                            • يتحدد النوع <strong>بالنسبة إلى مستخدم البيانات</strong>: فالتعداد السكاني <strong>أولي</strong> للجهة التي جمعته، و<strong>ثانوي</strong> بالنسبة إليك عندما تُنزّله وتستخدمه.<br>
+                            • يمكن <strong>الجمع بين النوعين</strong> في نفس الدراسة بحسب الغرض والقيود.
+                        </div>
+                    </div>
+
+                    <!-- مختبر التصنيف -->
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-beschool-border space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <strong class="block text-beschool-navy font-black text-sm"><i class="fa-solid fa-hand-pointer ml-1 text-beschool-orange"></i> مختبر التصنيف: هل البيانات في كل موقف أولية أم ثانوية؟</strong>
+                            <span id="srcScore" class="text-[11px] font-black px-2.5 py-1 rounded-full bg-white border border-slate-200 text-beschool-navy"></span>
+                        </div>
+                        <div id="srcGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs"></div>
+                        <button onclick="resetSrc()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] font-black text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-rotate-right ml-1"></i> إعادة المحاولة</button>
+                    </div>
+                </div>
+
+                <!-- المحور الثالث: المجتمع الإحصائي وأخذ العينات -->
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-5">
+                    <div class="border-b border-beschool-border pb-3 flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-black bg-beschool-navy text-white px-2.5 py-0.5 rounded-md">المحور الثالث</span>
+                            <h3 class="text-lg sm:text-xl font-black text-beschool-navy mt-1">المجتمع الإحصائي والعينة وأخذ العينات</h3>
+                        </div>
+                        <span class="text-xs font-bold text-beschool-muted hidden sm:inline">الشكل 5.1.1 في الكتاب</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+                        <div class="p-4 rounded-2xl bg-slate-50 border-2 border-slate-200 space-y-1.5">
+                            <strong class="text-beschool-navy font-black"><i class="fa-solid fa-earth-africa ml-1 text-slate-500"></i> المجتمع الإحصائي</strong>
+                            <p class="text-slate-700 leading-relaxed">جميع الأفراد أو العناصر التي <strong>نريد أن تنطبق عليها الدراسة</strong> (المجموعة الكاملة).</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-orange-50 border-2 border-orange-200 space-y-1.5">
+                            <strong class="text-beschool-navy font-black"><i class="fa-solid fa-circle-dot ml-1 text-beschool-orange"></i> العينة</strong>
+                            <p class="text-slate-700 leading-relaxed"><strong>جزء</strong> من المجتمع <strong>نفحصه فعلياً</strong>، ونريد أن <strong>يمثله قدر الإمكان</strong>.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-200 space-y-1.5">
+                            <strong class="text-beschool-navy font-black"><i class="fa-solid fa-filter ml-1 text-emerald-700"></i> أخذ العينات</strong>
+                            <p class="text-slate-700 leading-relaxed"><strong>اختيار عينة</strong> من المجتمع الإحصائي. وموثوقية الاستنتاجات <strong>تختلف اختلافاً كبيراً حسب طريقة الاختيار</strong>.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                        <div class="p-3 rounded-xl bg-white border-2 border-slate-200"><strong class="text-beschool-navy">الحصر الشامل (التعداد):</strong> دراسة <strong>جميع</strong> وحدات المجتمع.</div>
+                        <div class="p-3 rounded-xl bg-white border-2 border-slate-200"><strong class="text-beschool-navy">مسح العينة:</strong> دراسة <strong>عينة مختارة</strong> من المجتمع.</div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right text-xs border border-slate-200 rounded-xl overflow-hidden">
+                            <thead class="bg-slate-100 text-beschool-navy font-black border-b border-slate-200">
+                                <tr><th class="p-3">الطريقة</th><th class="p-3">الوصف (من الكتاب)</th><th class="p-3">طريقة سهلة للتذكر</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 text-slate-700">
+                                <tr>
+                                    <td class="p-3 font-black text-beschool-navy bg-sky-50/60">المعاينة العشوائية البسيطة</td>
+                                    <td class="p-3">اختيار وحدات <strong>عشوائياً</strong> من إطار المجتمع، بحيث تكون لكل وحدة <strong>فرصة معروفة ومتساوية</strong> (في النموذج البسيط). طريقة أساسية وسهلة الفهم، لكنها <strong>تحتاج إطاراً مناسباً</strong> (قائمة) يمكن الاختيار منه عشوائياً.</td>
+                                    <td class="p-3 font-bold text-sky-800">قرعة على الكل</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-black text-beschool-navy bg-emerald-50/60">المعاينة الطبقية</td>
+                                    <td class="p-3"><strong>تقسيم</strong> المجتمع إلى <strong>فئات (طبقات) مهمة لسؤال الدراسة</strong> (مثل الجنس أو الفئة العمرية أو الصف)، ثم <strong>اختيار عينة من كل فئة</strong> وفق تصميم محدد. قد تساعد على <strong>تمثيل فئات مهمة وتحسين الدقة</strong> إذا اختيرت الطبقات والنسب بطريقة مناسبة.</td>
+                                    <td class="p-3 font-bold text-emerald-800">قسّم ← واسحب من كل طبقة</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <strong class="text-beschool-orange font-black block mb-1"><i class="fa-solid fa-comments ml-1"></i> بعبارة أبسط</strong>
+                        في المدرسة 2000 طالب وتريد معرفة آرائهم. لن تسأل الـ 2000 جميعاً (فهذا <strong>تعداد</strong> مُتعب ومكلف)، بل ستسأل 100 طالب فقط (وهم <strong>العينة</strong>، أما الـ 2000 فهم <strong>المجتمع</strong>). <strong>العشوائية البسيطة</strong>: تكتب أسماء الـ 2000 في أوراق وتسحب 100 منها بالقرعة. <strong>الطبقية</strong>: تقسمهم أولاً إلى الصف الأول والثاني والثالث، ثم تسحب بالقرعة من كل صف، لتضمن أن يكون لكل صف تمثيل في العينة.
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-blue-50/60 border-2 border-blue-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <strong class="text-blue-900 font-black block mb-1"><i class="fa-solid fa-circle-info ml-1"></i> ملحوظة من الكتاب</strong>
+                        الاختيار العشوائي <strong>قد يقلل</strong> بعض أنواع تحيز الاختيار إذا طُبّق بطريقة سليمة، وقد يدعم تعميم النتائج — مع مراعاة <strong>حجم العينة وإطار المعاينة وعدم الاستجابة وأخطاء القياس</strong>. أي أن العشوائية ليست «حلاً سحرياً»، لكنها بداية صحيحة.
+                    </div>
+
+                    <!-- محاكي أخذ العينات -->
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-beschool-border space-y-4">
+                        <strong class="block text-beschool-navy font-black text-sm"><i class="fa-solid fa-flask ml-1 text-beschool-orange"></i> محاكي أخذ العينات: مدرسة بها 200 طالب — اختر طريقة واسحب عينة من 20 طالباً، وقارن نتيجتها بالقيمة الحقيقية</strong>
+                        <p class="text-[11px] font-bold text-slate-500">السؤال: «كم ساعة يذاكر الطالب يومياً في المتوسط؟» — لاحظ أن طلاب الصف الثالث يذاكرون أكثر من غيرهم، أي أن <strong>الصف طبقة مهمة لسؤالنا</strong>.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button id="smpBtn-srs" onclick="drawSample('srs')" class="lab-pill"></button>
+                            <button id="smpBtn-strat" onclick="drawSample('strat')" class="lab-pill"></button>
+                            <button id="smpBtn-easy" onclick="drawSample('easy')" class="lab-pill"></button>
+                            <button id="smpBtn-census" onclick="drawSample('census')" class="lab-pill"></button>
+                        </div>
+                        <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+                            <div class="lg:col-span-3 p-3 rounded-2xl bg-white border-2 border-slate-200 space-y-2">
+                                <div class="flex flex-wrap gap-3 text-[11px] font-black">
+                                    <span><span class="dot bg-sky-400 align-middle"></span> الصف الأول (80)</span>
+                                    <span><span class="dot bg-amber-400 align-middle"></span> الصف الثاني (70)</span>
+                                    <span><span class="dot bg-purple-500 align-middle"></span> الصف الثالث (50)</span>
+                                </div>
+                                <div id="popGrid" class="flex flex-wrap gap-[5px]" dir="ltr"></div>
+                            </div>
+                            <div class="lg:col-span-2 space-y-3">
+                                <div id="smpBars" class="p-3 rounded-2xl bg-white border border-slate-200 space-y-2 text-[11px] font-bold"></div>
+                                <div class="grid grid-cols-2 gap-2 text-center">
+                                    <div class="p-2.5 rounded-xl bg-white border-2 border-slate-200"><span class="block text-[10px] font-black text-beschool-muted">متوسط المجتمع (الحقيقة)</span><strong id="popMean" class="block text-lg font-black text-beschool-navy font-mono"></strong></div>
+                                    <div class="p-2.5 rounded-xl bg-white border-2 border-orange-200"><span class="block text-[10px] font-black text-beschool-muted">متوسط العينة</span><strong id="smpMean" class="block text-lg font-black text-beschool-orange font-mono">—</strong></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="smpExplain" class="p-3 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm text-slate-700 font-bold leading-relaxed"></div>
+                    </div>
+                </div>
+
+                <!-- المحور الرابع: تحيز أخذ العينات -->
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-5">
+                    <div class="border-b border-beschool-border pb-3 flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-black bg-beschool-navy text-white px-2.5 py-0.5 rounded-md">المحور الرابع</span>
+                            <h3 class="text-lg sm:text-xl font-black text-beschool-navy mt-1">تحيز أخذ العينات (تحيز المعاينة)</h3>
+                        </div>
+                        <span class="text-xs font-bold text-beschool-muted hidden sm:inline">عينة غير عادلة = تعميم غير موثوق</span>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-rose-50/60 border-2 border-rose-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <strong class="text-beschool-navy">تحيز المعاينة:</strong> انحراف يحدث عندما تجعل <strong>طريقة اختيار العينة</strong> بعض أفراد المجتمع <strong>أكثر أو أقل احتمالاً للتمثيل</strong>، فتكون النتائج <strong>أقل تمثيلاً للمجتمع</strong> وقد يصبح تعميمها <strong>غير موثوق</strong>.
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right text-xs border border-slate-200 rounded-xl overflow-hidden">
+                            <thead class="bg-slate-100 text-beschool-navy font-black border-b border-slate-200">
+                                <tr><th class="p-3">نوع التحيز</th><th class="p-3">الوصف</th><th class="p-3">مثال الكتاب</th><th class="p-3">المشكلة في…</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 text-slate-700">
+                                <tr><td class="p-3 font-black text-beschool-navy bg-orange-50/60">تحيز الاختيار الذاتي</td><td class="p-3">ناتج عن استجابة <strong>من يرغبون في الاستجابة فقط</strong></td><td class="p-3">استطلاع عبر الويب يستجيب له فقط من لديهم <strong>اهتمام عالٍ</strong></td><td class="p-3 font-bold text-orange-800">من الذي مُثِّل (الاختيار)</td></tr>
+                                <tr><td class="p-3 font-black text-beschool-navy bg-blue-50/60">تحيز الاستجابة</td><td class="p-3">اختيار المستجيبين <strong>إجابات تبدو مرغوبة</strong> بدلاً من الإجابة الدقيقة</td><td class="p-3">الإبلاغ عن «وقت دراسة» <strong>أطول مما كان فعلياً</strong></td><td class="p-3 font-bold text-blue-800">طريقة الإجابة</td></tr>
+                                <tr><td class="p-3 font-black text-beschool-navy bg-emerald-50/60">تحيز الوقت / الموقع</td><td class="p-3">تحيز في التغطية أو الاختيار بسبب <strong>قصر وقت الاستطلاع أو مكانه</strong> على فئات معينة</td><td class="p-3">استطلاع <strong>أمام محطة بعد ظهيرة أيام الأسبوع</strong> فيستبعد الموظفين والطلاب</td><td class="p-3 font-bold text-emerald-800">من الذي مُثِّل (التغطية)</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+                        <div class="p-4 rounded-2xl bg-emerald-50/60 border-2 border-emerald-200 text-slate-700 leading-relaxed">
+                            <strong class="text-emerald-900 font-black block mb-1"><i class="fa-solid fa-screwdriver-wrench ml-1"></i> كيف نقلل تحيز المعاينة؟</strong>
+                            بتحسين: <strong>إطار المعاينة</strong> (القائمة التي نختار منها) + <strong>طريقة اختيار المشاركين</strong> + <strong>توقيت الوصول إليهم</strong>.
+                        </div>
+                        <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 text-slate-700 leading-relaxed">
+                            <strong class="text-amber-900 font-black block mb-1"><i class="fa-solid fa-triangle-exclamation ml-1"></i> لا تخلط بين مشكلتين!</strong>
+                            <strong>صياغة الأسئلة وطريقة الإجابة</strong> يقللان <strong>أخطاء القياس وتحيز الاستجابة</strong> — وهذه مشكلة <strong>مختلفة</strong> عن تحيز المعاينة الذي سببه <strong>الاختيار</strong>.
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <strong class="text-beschool-orange font-black block mb-1"><i class="fa-solid fa-comments ml-1"></i> بعبارة أبسط</strong>
+                        وضع موقع إلكتروني على صفحته الرئيسية استطلاعاً بعنوان «هل تحب القراءة؟» فكانت النتيجة 90% «نعم». هل يعني ذلك أن 90% من الناس يحبون القراءة؟ لا! فالذين دخلوا الصفحة <strong>وقرروا الرد بأنفسهم</strong> هم غالباً مهتمون بالقراءة أصلاً. يبدو الرقم «واثقاً» جداً… لكنه يصف <strong>المهتمين</strong> وليس <strong>جميع الناس</strong>.
+                    </div>
+
+                    <!-- كاشف التحيز -->
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-beschool-border space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <strong class="block text-beschool-navy font-black text-sm"><i class="fa-solid fa-magnifying-glass ml-1 text-beschool-orange"></i> كاشف التحيز: اقرأ الموقف وحدد نوع التحيز</strong>
+                            <span id="biasScore" class="text-[11px] font-black px-2.5 py-1 rounded-full bg-white border border-slate-200 text-beschool-navy"></span>
+                        </div>
+                        <div id="biasCard" class="space-y-3"></div>
+                    </div>
+
+                    <!-- محاكي الحجم لا يعالج التحيز -->
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-beschool-border space-y-4">
+                        <strong class="block text-beschool-navy font-black text-sm"><i class="fa-solid fa-flask ml-1 text-beschool-orange"></i> محاكي «واثقة لكنها خاطئة»: كبّر حجم العينة ولاحظ أي الطريقتين تقترب من الحقيقة</strong>
+                        <p class="text-[11px] font-bold text-slate-500">مدينة نسبة محبي القراءة فيها فعلياً <strong class="text-beschool-navy">40%</strong>. قارن استطلاع ويب مفتوح (اختيار ذاتي) بعينة عشوائية من إطار كامل.</p>
+                        <label class="block text-xs font-black text-beschool-navy">عدد المشاركين في كل استطلاع: <span id="szVal" class="font-mono text-beschool-orange"></span>
+                            <input id="szRange" type="range" min="0" max="5" step="1" value="1" oninput="renderSize()" class="w-full accent-orange-500">
+                        </label>
+                        <div id="szBars" class="space-y-3 text-xs font-bold"></div>
+                        <div id="szExplain" class="p-3 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm text-slate-700 font-bold leading-relaxed"></div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-gradient-to-l from-orange-50 to-amber-50 border-2 border-orange-200 text-xs sm:text-sm text-beschool-navy font-bold leading-relaxed">
+                        <strong class="block text-beschool-orange font-black mb-1"><i class="fa-solid fa-star ml-1"></i> الفكرة الرئيسة</strong>
+                        يعتمد التحليل الموثوق على <strong>الجمع، لا على الحساب وحده</strong>. اختر البيانات الأولية أو الثانوية بما يناسب الغرض، وادرس <strong>عينة</strong> عندما يكون المجتمع الإحصائي كبيراً جداً، واستخدم أخذ العينات العشوائي (<strong>البسيط أو الطبقي</strong>) بحيث تعكس العينة الكل، وانتبه لتحيز أخذ العينات — فالعينة غير المتوازنة تعطي <strong>استنتاجاً واثقاً لكنه خاطئ</strong>.
+                    </div>
+                </div>
+
+                <!-- إجابة السؤال الرئيسي -->
+                <div class="bg-white rounded-2xl p-6 border-2 border-blue-200 shadow-xs space-y-3">
+                    <span class="text-xs font-black bg-blue-600 text-white px-3 py-1 rounded-lg"><i class="fa-solid fa-circle-question ml-1"></i> إجابة السؤال الرئيسي</span>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        كيف نجمع بيانات مناسبة ونختار عينة؟ تُجمع <strong>البيانات الأولية</strong> مباشرة لغرض الدراسة الحالية، بينما يعاد استخدام <strong>البيانات الثانوية</strong> الموجودة مسبقاً. ولا يضمن أي نوع الجودة تلقائياً؛ بل يجب فحص التصميم والتنفيذ ومدى ملاءمة البيانات للسؤال. وعندما يصعب دراسة المجتمع كله نختار <strong>عينة</strong>. قد يقلل <strong>الاختيار العشوائي</strong> تحيز الاختيار، وتساعد <strong>المعاينة الطبقية</strong> على تمثيل فئات مهمة، لكن التعميم يعتمد أيضاً على إطار المعاينة والحجم وعدم الاستجابة والقياس. ويجب التمييز بين <strong>تحيز المعاينة</strong> الناتج عن الاختيار و<strong>تحيز الاستجابة</strong> الناتج عن طريقة الإجابة.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ========================================================================= -->
+            <!-- 2. تبويب المراجعة (REVISION TAB) -->
+            <!-- ========================================================================= -->
+            <div id="pane-revision" class="hidden space-y-6">
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-5">
+                    <div class="border-b border-beschool-border pb-3 flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-black bg-beschool-navy text-white px-2.5 py-0.5 rounded-md">أداة الاستذكار السريع</span>
+                            <h3 class="text-lg sm:text-xl font-black text-beschool-navy mt-1">بطاقات مفاهيم الدرس 5-1 (انقر لقلب البطاقة)</h3>
+                        </div>
+                        <span class="text-xs font-bold text-beschool-muted">12 بطاقة امتحانية</span>
+                    </div>
+                    <div id="flashcardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </div>
+
+                <!-- خلاصة ليلة الامتحان -->
+                <div class="bg-white rounded-2xl p-6 sm:p-8 border border-beschool-border shadow-xs space-y-6">
+                    <div class="border-b border-beschool-border pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <span class="text-[11px] font-black bg-orange-100 text-beschool-orange px-2.5 py-0.5 rounded-md">خلاصة ليلة الامتحان</span>
+                            <h3 class="text-lg sm:text-xl font-black text-beschool-navy mt-1">تذكر دائماً (أهم مفاتيح الدرس 5-1)</h3>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="readSummaryAloudL51()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-orange-50 hover:text-beschool-orange text-beschool-navy text-xs font-bold transition flex items-center gap-1.5">
+                                <i id="ttsIcon51" class="fa-solid fa-volume-high"></i>
+                                <span id="ttsLabel51">استمع إلى الملخص صوتياً</span>
+                            </button>
+                            <button onclick="copySummaryTextL51()" class="px-3.5 py-2 rounded-xl bg-beschool-navy hover:bg-beschool-navyLight text-white text-xs font-bold transition flex items-center gap-1.5">
+                                <i class="fa-regular fa-copy"></i>
+                                <span id="copyBtnLabel51">نسخ الملخص</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                        <div class="p-4 rounded-xl bg-slate-50 border border-beschool-border space-y-2">
+                            <div class="flex items-center gap-2 text-beschool-orange font-black"><i class="fa-solid fa-route"></i><span>1. مرحلة الجمع:</span></div>
+                            <p class="text-beschool-slate leading-relaxed">
+                                التسلسل: <strong>الجمع ← التنظيم ← التحليل</strong> (بعد توضيح الغرض).<br>
+                                الجمع = <strong>المرحلة الأولى</strong>: نخطط لما سيُجمع وكيف.<br>
+                                بيانات غير مناسبة أو منخفضة الجودة ← <strong>نتائج مضللة مهما كان التحليل دقيقاً</strong>.
+                            </p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-beschool-border space-y-2">
+                            <div class="flex items-center gap-2 text-beschool-orange font-black"><i class="fa-solid fa-code-compare"></i><span>2. أولية × ثانوية:</span></div>
+                            <p class="text-beschool-slate leading-relaxed">
+                                <strong>أولية</strong> ← تُجمع مباشرة للسؤال الحالي (استبيان، مقابلة، ملاحظة، تجربة) • مصممة لتناسب السؤال • وقت وجهد وتكلفة.<br>
+                                <strong>ثانوية</strong> ← موجودة مسبقاً لغرض سابق (حكومة، تقرير، بحث) • توفر وقتاً وتكلفة • افحص طريقة الجمع والتعريفات والنقص والتحيز والمناسبة.
+                            </p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-beschool-border space-y-2">
+                            <div class="flex items-center gap-2 text-beschool-orange font-black"><i class="fa-solid fa-people-group"></i><span>3. العينات:</span></div>
+                            <p class="text-beschool-slate leading-relaxed">
+                                <strong>المجتمع</strong> = الكل • <strong>العينة</strong> = الجزء الذي نفحصه • <strong>أخذ العينات</strong> = اختيار العينة.<br>
+                                <strong>تعداد/حصر شامل</strong> = الكل • <strong>مسح عينة</strong> = جزء.<br>
+                                <strong>عشوائية بسيطة</strong> = فرصة متساوية بالصدفة (تحتاج إطاراً) • <strong>طبقية</strong> = قسّم لطبقات واسحب من كل طبقة.
+                            </p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-beschool-border space-y-2">
+                            <div class="flex items-center gap-2 text-beschool-orange font-black"><i class="fa-solid fa-scale-unbalanced"></i><span>4. التحيز:</span></div>
+                            <p class="text-beschool-slate leading-relaxed">
+                                <strong>اختيار ذاتي</strong> ← يرد المهتمون فقط (ويب).<br>
+                                <strong>استجابة</strong> ← إجابة «مرغوبة» غير دقيقة (وقت مذاكرة أطول).<br>
+                                <strong>وقت/موقع</strong> ← محطة بعد الظهر أيام الأسبوع.<br>
+                                العلاج: إطار المعاينة + طريقة الاختيار + التوقيت.
+                            </p>
+                        </div>
+                        <div class="md:col-span-2 p-4 rounded-xl bg-rose-50 border-2 border-rose-200 space-y-2">
+                            <div class="flex items-center gap-2 text-rose-700 font-black"><i class="fa-solid fa-triangle-exclamation"></i><span>5. فخاخ الامتحان:</span></div>
+                            <p class="text-beschool-slate leading-relaxed">
+                                • الأولية <strong>ليست</strong> أوثق تلقائياً، والثانوية <strong>ليست</strong> غير مناسبة دائماً.<br>
+                                • الثانوية قد يكون جمعها <strong>الباحث نفسه سابقاً</strong> لغرض قديم.<br>
+                                • الطبقية <strong>ليست</strong> «فرصة متساوية تماماً لكل فرد» — فهذا وصف العشوائية البسيطة.<br>
+                                • <strong>مسح العينة</strong> = جزء، و<strong>التعداد</strong> = الكل (لا تخلط بينهما!).<br>
+                                • صياغة الأسئلة تعالج <strong>تحيز الاستجابة</strong> وليس <strong>تحيز المعاينة</strong>.<br>
+                                • استطلاع ويب مفتوح لأي شخص = <strong>اختيار ذاتي</strong>، وليس عشوائية بسيطة.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================================================= -->
+            <!-- 3. تبويب حل تمارين الكتاب (BOOK SOLUTIONS TAB) -->
+            <!-- ========================================================================= -->
+            <div id="pane-book-solutions" class="space-y-6 hidden">
+                <div class="bg-gradient-to-r from-orange-500 to-amber-500 text-white rounded-2xl p-6 sm:p-7 shadow-xs space-y-2 text-right">
+                    <div class="inline-flex items-center gap-2 bg-white/20 px-3 py-1 rounded-lg text-xs font-black">
+                        <i class="fa-solid fa-award"></i>
+                        <span>حلول نموذجية وشاملة لكافة تدريبات الدرس 5-1</span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-black">حل جميع تدريبات وأسئلة كتاب الوزارة + تمارين إضافية تفاعلية</h2>
+                    <p class="text-xs sm:text-sm text-orange-50 font-medium leading-relaxed">
+                        توقف وفكر، المثال المحلول، سؤال نمط الامتحان (6 درجات)، تدرّب 1 و 2، فكّر كمهندس، طبّق ما تعلمته، التمارين، فكّر وتحدَّ نفسك — ثم صالة التدريب: صح وخطأ، توصيل، إكمال، وأسئلة مقالية بنماذج إجابة.
+                    </p>
+                </div>
+
+                <!-- توقف وفكر -->
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-4">
+                    <span class="text-xs font-black bg-blue-100 text-blue-800 px-3 py-1 rounded-lg">حل أسئلة «توقف وفكر» في الدرس 5-1</span>
+                    <div class="space-y-3 text-xs sm:text-sm">
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-slate-700">
+                            <p class="font-bold text-beschool-navy">السؤال 1: التعداد السكاني الحكومي الذي تُنزّله — هل هو بيانات أولية أم ثانوية بالنسبة لك؟</p>
+                            <p class="text-emerald-900 bg-emerald-50 p-2.5 rounded-lg border border-emerald-200 font-bold">الإجابة: <strong>بيانات ثانوية بالنسبة لك</strong>؛ لأنها موجودة مسبقاً وجُمعت لغرض سابق (التعداد) وأنت تعيد استخدامها لغرض جديد. أما بالنسبة للجهة الحكومية التي جمعتها مباشرة لغرض التعداد فهي بيانات أولية. فالنوع يتحدد بالنسبة لمن يستخدم البيانات ولأي غرض.</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-slate-700">
+                            <p class="font-bold text-beschool-navy">السؤال 2 (بجوار المثال المحلول): استطلاع عبر الويب يمكن لأي شخص المشاركة فيه — أصوات من تغيب، وأي نوع من التحيز هذا؟</p>
+                            <p class="text-emerald-900 bg-emerald-50 p-2.5 rounded-lg border border-emerald-200 font-bold">الإجابة: تغيب أصوات <strong>غير المهتمين بالموضوع</strong> (لا يرغبون في الرد)، وكذلك من <strong>لا يزورون الموقع أو لا يرون الاستطلاع</strong>. فالذين يستجيبون هم أصحاب الاهتمام العالي فقط، وهذا <strong>تحيز الاختيار الذاتي</strong>؛ فتكون النتيجة غير ممثلة لكل المجتمع.</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-slate-700">
+                            <p class="font-bold text-beschool-navy">السؤال 3 (بجوار تدرّب 2): أي خيار يجمع بيانات جديدة صمّمتها أنت — وأيها يعيد استخدام بيانات الآخرين فقط؟</p>
+                            <p class="text-emerald-900 bg-emerald-50 p-2.5 rounded-lg border border-emerald-200 font-bold">الإجابة: الخيار <strong>(ب) إنشاء استبيان يناسب غرضك وجمع الردود</strong> هو الوحيد الذي يجمع بيانات جديدة صممتها أنت (أولية). أما <strong>(أ) و(جـ) و(د)</strong> فتعيد استخدام بيانات جمعها آخرون (إحصاءات حكومية، تقرير جمعية صناعية، استطلاع سابق لشخص آخر) = بيانات ثانوية.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- المثال المحلول -->
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-4">
+                    <span class="text-xs font-black bg-purple-100 text-purple-800 px-3 py-1 rounded-lg">حل «المثال المحلول»</span>
+                    <div class="space-y-3 text-xs sm:text-sm">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                            <strong class="text-beschool-navy block font-black">1. ضع علامة (○) أو (✗):</strong>
+                            <p>أ) تشير البيانات الأولية إلى بيانات سبق جمعها ونشرها من قِبل آخرين: <strong class="text-rose-700">(✗)</strong> — هذا وصف البيانات الثانوية؛ الأولية تُجمع حديثاً لتناسب غرضاً محدداً.</p>
+                            <p>ب) يُسمى اختيار عينة من مجتمع إحصائي أخذ العينات: <strong class="text-emerald-700">(○)</strong> — تعريف صحيح.</p>
+                            <p>جـ) المعاينة الطبقية طريقة يُقسَّم فيها المجتمع إلى طبقات، وتُختار عينة عشوائياً من كل طبقة: <strong class="text-emerald-700">(○)</strong> — تعريف صحيح.</p>
+                            <p>د) عند وجود تحيز في أخذ العينات، قد لا تكون الاستنتاجات قابلة للتطبيق على المجتمع ككل: <strong class="text-emerald-700">(○)</strong> — وصف صحيح لأثر التحيز.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                            <strong class="text-beschool-navy block font-black">2. المطابقة:</strong>
+                            <p>• 1. اختيار عينة بالصدفة دون تحيز: <strong>(ب) المعاينة العشوائية البسيطة</strong>.</p>
+                            <p>• 2. تقسيم المجتمع إلى طبقات مثل الجنس أو الفئة العمرية والاختيار عشوائياً من كل طبقة: <strong>(أ) المعاينة الطبقية</strong>.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- سؤال نمط الامتحان -->
+                <div class="bg-white rounded-2xl p-6 border-2 border-beschool-orange shadow-xs space-y-4">
+                    <div class="flex items-center justify-between border-b border-beschool-border pb-2">
+                        <span class="text-xs font-black bg-beschool-orange text-white px-3 py-1 rounded-lg">سؤال نمط الامتحان المقالي [6 درجات]</span>
+                        <span class="text-xs font-bold text-beschool-navy">سلم توزيع الدرجات المقترح</span>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-orange-50/70 border border-orange-200 font-bold text-beschool-navy text-xs sm:text-sm">
+                        نص السؤال: «اشرح لماذا يمكن لعينة متحيزة أن تجعل التحليل عديم القيمة حتى عندما تكون الحسابات صحيحة. [6 درجات] (راجع: العينة بوصفها نموذجاً مصغراً للمجتمع الإحصائي).»
+                    </div>
+                    <div class="space-y-2 text-xs sm:text-sm">
+                        <div class="p-2.5 rounded-lg bg-white border border-slate-200"><strong>1. دور العينة [درجتان]:</strong> العينة جزء نفحصه بدلاً من المجتمع كله، ونريدها أن تكون <strong>نموذجاً مصغراً</strong> يمثله قدر الإمكان، حتى نعمم نتيجتها على الكل.</div>
+                        <div class="p-2.5 rounded-lg bg-white border border-slate-200"><strong>2. ماذا يفعل التحيز [درجتان]:</strong> في العينة المتحيزة تجعل طريقة الاختيار بعض الفئات أكثر أو أقل احتمالاً للتمثيل (مثل اختيار ذاتي أو قصر الاستطلاع على وقت/مكان)، فتصبح العينة <strong>صورة مشوهة</strong> للمجتمع لا نموذجاً مصغراً له.</div>
+                        <div class="p-2.5 rounded-lg bg-white border border-slate-200"><strong>3. لماذا لا تنقذنا الحسابات [درجتان]:</strong> الحساب الدقيق يلخص البيانات التي أمامه بدقة، لكنه لا يُصلح خطأً في <strong>طريقة الجمع</strong>؛ فالنتيجة تصف العينة المتحيزة لا المجتمع، فتبدو <strong>واثقة لكنها خاطئة</strong> ولا يصح تعميمها، فيفقد التحليل قيمته. (التحليل الموثوق يعتمد على الجمع لا على الحساب وحده).</div>
+                    </div>
+                </div>
+
+                <!-- تدرب 1 و 2 -->
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-4">
+                    <span class="text-xs font-black bg-emerald-100 text-emerald-800 px-3 py-1 rounded-lg">حل أسئلة «تدرّب 1 و 2»</span>
+                    <div class="space-y-3 text-xs sm:text-sm">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                            <strong class="text-beschool-navy block font-black">تدرّب 1:</strong>
+                            <p>1. البيانات التي تُجمع مباشرة لغرض الدراسة الحالية: <strong>البيانات الأولية</strong>.</p>
+                            <p>2. البيانات الموجودة مسبقاً التي نعيد استخدامها لغرض جديد: <strong>البيانات الثانوية</strong>.</p>
+                            <p>3. مصطلح اختيار عينة من مجتمع إحصائي: <strong>أخذ العينات</strong>.</p>
+                            <p>4. كون طريقة اختيار العينة متحيزة ولا تعكس الحالة الفعلية للمجتمع: <strong>تحيز أخذ العينات (تحيز المعاينة)</strong>.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                            <strong class="text-beschool-navy block font-black">تدرّب 2:</strong>
+                            <p>(1) الأنسب كطريقة لجمع بيانات أولية: <strong>(ب) إنشاء استبيان يناسب غرض المرء الخاص وجمع الردود</strong>. (أ، جـ، د بيانات ثانوية).</p>
+                            <p>(2) موقف 1 (وقت الدراسة لجميع طلاب مدرسة مع مراعاة الفروق بين الصفوف): <strong>(ب) المعاينة الطبقية</strong> — الصفوف طبقات مهمة. موقف 2 (آراء جميع الناخبين المؤهلين في مدينة دون تحيز): <strong>(أ) المعاينة العشوائية البسيطة</strong>.</p>
+                            <p>(3) المثال الذي حدث فيه تحيز في أخذ العينات: <strong>(جـ) مقابلة المارة أمام المحطة بعد ظهيرة أيام الأسبوع والإبلاغ عن النتائج باعتبارها «آراء جميع المواطنين»</strong> — تحيز الوقت/الموقع. (أ عشوائية بسيطة، ب طبقية، د تحسين للصياغة يقلل تحيز الاستجابة).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- فكر كمهندس وطبق ما تعلمته -->
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-4">
+                    <span class="text-xs font-black bg-amber-100 text-amber-900 px-3 py-1 rounded-lg">حل ورشة «فكّر كمهندس: ابحث ثم قرر» وسؤال «طبّق ما تعلمته»</span>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm space-y-2 text-slate-700">
+                        <p class="font-bold text-beschool-navy">فكّر كمهندس (المدة التي يقضيها الطلاب يومياً في التنقل إلى المدرسة، ولا يمكن مسح الجميع) — نموذج إجابة:</p>
+                        <p><strong>1. خطط للعينة:</strong> <strong>المجتمع الإحصائي</strong> = جميع طلاب المدرسة. <strong>إطار المعاينة</strong> = كشوف الفصول الرسمية (قائمة بكل الطلاب). الطريقة: سحب عشوائي من الكشوف بدلاً من سؤال من نقابله. ويمكن تجربة السؤال أولاً على 8 إلى 10 زملاء للتأكد من وضوحه — مع التنبيه إلى أن هذه المجموعة <strong>ليست عينة ممثلة</strong> للمدرسة، بل مجرد تجربة للسؤال.</p>
+                        <p><strong>2. حلّل مصدر الانحراف:</strong> لو وزعنا الاستبيان على الواقفين عند البوابة صباحاً، سنستبعد مثلاً <strong>الطلاب الذين يصلون متأخرين</strong> (وغالباً هم أصحاب الرحلة الأطول) أو من يدخلون من بوابة أخرى، فيظهر متوسط التنقل أقصر من الحقيقة. هذه مشكلة في <strong>اختيار العينة/تغطيتها</strong> (تحيز وقت/موقع)، وليست مشكلة في طريقة إجابة المشاركين (تحيز الاستجابة) — ولا نجمع النوعين تحت اسم واحد.</p>
+                        <p><strong>3. قرّر:</strong> أختار <strong>المعاينة الطبقية</strong>؛ لأن مدة التنقل قد تختلف فعلاً بين فئات فرعية يمكن تمييزها (مثل <strong>منطقة السكن</strong> أو <strong>وسيلة المواصلات</strong>: سيراً، أتوبيس المدرسة، مواصلات عامة). نقسم الطلاب إلى هذه الطبقات ونسحب عشوائياً من كل طبقة بنسبتها. <strong>التغيير الوحيد الأكثر تقليلاً للتحيز:</strong> الاختيار العشوائي من الكشوف بدلاً من سؤال من يسهل الوصول إليه. الاختيار الصحيح: ☑ <strong>التخطيط لعينة عادلة وممثلة</strong> — بدلاً من «سؤال من يسهل الوصول إليه».</p>
+
+                        <p class="font-bold text-beschool-navy pt-2">طبّق ما تعلمته (مركز تسوق يستطلع فقط زوار بعد ظهر يوم السبت ويعتبرها «ما يفكر فيه جميع عملائنا»):</p>
+                        <p><strong>نوع التحيز:</strong> تحيز <strong>الوقت/الموقع</strong> (قصر الاستطلاع على توقيت واحد). <strong>من يُستبعد:</strong> العملاء الذين يأتون في أيام أخرى أو في الصباح أو المساء — مثل من يتسوقون في أيام الأسبوع بعد العمل أو الدراسة. <strong>تغيير يجعل العينة أكثر عدالة:</strong> توزيع الاستطلاع على <strong>أيام وأوقات مختلفة</strong> طوال الأسبوع (أو السحب العشوائي من قائمة كل العملاء إن وُجدت) قبل تعميم النتيجة.</p>
+                    </div>
+                </div>
+
+                <!-- التمارين -->
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-4">
+                    <span class="text-xs font-black bg-beschool-navy text-white px-3 py-1 rounded-lg">حل التمارين الختامية وفكّر وتحدَّ نفسك</span>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm space-y-2 text-slate-700">
+                        <p><strong>تمرين 1 (اختبر فهمك):</strong> أجب عن أسئلة «تدرّب» دون الرجوع إلى «ملحوظة مهمة»، ثم راجع إجاباتك من الحلول أعلاه وبطاقات المراجعة.</p>
+                        <p><strong>تمرين 2 — إكمال الفراغات:</strong> (1) <strong>البيانات الأولية</strong> — (2) <strong>البيانات الثانوية</strong> — (3) <strong>أخذ العينات</strong> — (4) <strong>تحيز أخذ العينات (تحيز المعاينة)</strong>.</p>
+                        <p><strong>تمرين 3 (1) — مثال على بيانات ثانوية:</strong> <strong>(ب) إحصاءات سكانية نشرتها الحكومة</strong>. (أ، جـ، د جمعها المرء بنفسه = أولية).</p>
+                        <p><strong>تمرين 3 (2) — الوصف الأفضل لطرق أخذ العينات:</strong> <strong>(ب) المعاينة الطبقية: يُقسَّم المجتمع إلى طبقات وتُختار عينة عشوائياً من كل طبقة</strong>. (أ: اختيار الأسهل جمعاً ليس عشوائياً بل يسبب تحيزاً، جـ: هذا وصف الطبقية لا البسيطة، د: المسح الشامل يمسح الكل لا جزءاً).</p>
+                        <p><strong>تمرين 3 (3) — ما لا يُعد طريقة مناسبة لتقليل تحيز أخذ العينات:</strong> <strong>(ب) تقييد توقيت وموقع الاستطلاع وجمع الردود من أشخاص في ظروف محددة</strong> — هذا يسبب تحيز الوقت/الموقع بدلاً من أن يقلله. (ملحوظة: (د) صياغة الأسئلة بصدق ممارسة جيدة، لكنها تعالج تحيز الاستجابة وأخطاء القياس).</p>
+                        <p class="pt-2 border-t border-slate-200"><strong>فكّر وتحدَّ نفسك — تأمّل:</strong> مثال: استطلاع على صفحة فيسبوك لمدرسة عن «مواعيد الامتحانات». الأصوات الغائبة على الأرجح: من لا يتابعون الصفحة، ومن ليس لديهم إنترنت دائم، وغير المهتمين بالرد. السبب: المشاركة اختيارية (اختيار ذاتي) والوصول للاستطلاع مقصور على متابعي الصفحة. (تُقبل أي إجابة مع تبرير منطقي).</p>
+                        <p><strong>تحدَّ (40 طالباً من 800 حول جدول جديد):</strong> أستخدم كشوف المدرسة إطاراً للمعاينة، وأقسم الطلاب حسب <strong>الصف</strong> لأن الجدول قد يؤثر في كل صف بشكل مختلف، ثم أسحب بالقرعة من كل صف عدداً يتناسب مع حجمه (مثلاً لو الصفوف 300 و300 و200 ← 15 و15 و10). <strong>المجموعة التي سأحرص على تمثيلها:</strong> طلاب الصف الأصغر عدداً (مثلاً الصف الثالث) حتى لا يضيع صوتهم. وأتجنب سؤال أصدقائي أو من أقابلهم في الفسحة.</p>
+                    </div>
+                </div>
+
+                <!-- صالة التدريب: صح وخطأ -->
+                <div class="bg-white rounded-2xl p-6 border-2 border-emerald-300 shadow-xs space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-beschool-border pb-2">
+                        <span class="text-xs font-black bg-emerald-600 text-white px-3 py-1 rounded-lg"><i class="fa-solid fa-dumbbell ml-1"></i> صالة التدريب (1): صواب أم خطأ؟ — 20 عبارة مع تصحيح فوري</span>
+                        <span id="tfScore" class="text-[11px] font-black px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800"></span>
+                    </div>
+                    <div id="tfList" class="space-y-2.5 text-xs sm:text-sm"></div>
+                    <button onclick="resetTF()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] font-black text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-rotate-right ml-1"></i> إعادة التمرين</button>
+                </div>
+
+                <!-- صالة التدريب: توصيل -->
+                <div class="bg-white rounded-2xl p-6 border-2 border-emerald-300 shadow-xs space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-beschool-border pb-2">
+                        <span class="text-xs font-black bg-emerald-600 text-white px-3 py-1 rounded-lg"><i class="fa-solid fa-link ml-1"></i> صالة التدريب (2): وصّل المصطلح بوصفه</span>
+                        <span class="text-[11px] font-bold text-beschool-muted">اختر من القائمة المجاورة لكل مصطلح، ثم اضغط «صحّح»</span>
+                    </div>
+                    <div id="matchList" class="space-y-2 text-xs sm:text-sm"></div>
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <button onclick="checkMatch()" class="px-4 py-2 rounded-xl bg-beschool-navy hover:bg-beschool-navyLight text-white text-xs font-black"><i class="fa-solid fa-check-double ml-1"></i> صحّح</button>
+                        <button onclick="renderMatch()" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-black text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-rotate-right ml-1"></i> إعادة</button>
+                        <span id="matchResult" class="text-xs font-black"></span>
+                    </div>
+                </div>
+
+                <!-- صالة التدريب: إكمال -->
+                <div class="bg-white rounded-2xl p-6 border-2 border-emerald-300 shadow-xs space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-beschool-border pb-2">
+                        <span class="text-xs font-black bg-emerald-600 text-white px-3 py-1 rounded-lg"><i class="fa-solid fa-pen ml-1"></i> صالة التدريب (3): أكمل الفراغ بالكلمة المناسبة</span>
+                        <span id="fillScore" class="text-[11px] font-black px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800"></span>
+                    </div>
+                    <div id="fillList" class="space-y-2.5 text-xs sm:text-sm"></div>
+                </div>
+
+                <!-- صالة التدريب: مقالي وفكر كمهندس -->
+                <div class="bg-white rounded-2xl p-6 border-2 border-emerald-300 shadow-xs space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-beschool-border pb-2">
+                        <span class="text-xs font-black bg-emerald-600 text-white px-3 py-1 rounded-lg"><i class="fa-solid fa-feather ml-1"></i> صالة التدريب (4): أسئلة مقالية وفكّر كمهندس — أجب في ورقة أولاً، ثم اكشف نموذج الإجابة</span>
+                    </div>
+                    <div id="essayAccordion" class="space-y-3 text-xs sm:text-sm"></div>
+                </div>
+            </div>
+
+            <!-- ========================================================================= -->
+            <!-- 4. تبويب الاختبار (QUIZ TAB) -->
+            <!-- ========================================================================= -->
+            <div id="pane-questions" class="space-y-6 hidden">
+                <div class="max-w-3xl mx-auto bg-white rounded-2xl p-6 sm:p-8 border border-beschool-border shadow-xs space-y-6">
+                    <div class="border-b border-beschool-border pb-4 flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-black bg-orange-100 text-beschool-orange px-2.5 py-0.5 rounded-md">اختبار تفاعلي مصحح ذاتياً • اختياري</span>
+                            <h3 class="text-lg sm:text-xl font-black text-beschool-navy mt-1">بنك أسئلة الدرس 5-1 (50 سؤالاً تحليلياً ودقيقاً)</h3>
+                        </div>
+                        <div class="text-left font-mono">
+                            <span class="text-xs text-beschool-muted block font-bold">السؤال</span>
+                            <span class="text-base font-black text-beschool-orange"><span id="activeQIndex">1</span> / <span id="totalQCount">50</span></span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-3 rounded-xl border border-beschool-border">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[11px] font-black text-beschool-slate"><i class="fa-solid fa-list-check ml-1 text-beschool-orange"></i> الانتقال السريع للأسئلة:</span>
+                            <span class="text-[10px] text-beschool-muted font-bold" id="quizAnsweredBadge">تمت الإجابة: 0 / 50</span>
+                        </div>
+                        <div id="quickNavGrid" class="grid grid-cols-10 gap-1.5 text-center"></div>
+                    </div>
+
+                    <div id="quizContainer" class="space-y-4"></div>
+
+                    <div class="pt-4 border-t border-beschool-border flex items-center justify-between gap-2">
+                        <button id="btnPrevQ" onclick="prevQuestion()" class="px-4 py-2 rounded-xl text-xs font-bold text-beschool-slate hover:bg-slate-100 transition hidden">
+                            <i class="fa-solid fa-arrow-right ml-1"></i> السابق
+                        </button>
+                        <div class="flex-1"></div>
+                        <button id="btnNextQ" onclick="nextQuestion()" class="px-6 py-2.5 rounded-xl bg-beschool-orange hover:bg-beschool-orangeDark text-white text-xs sm:text-sm font-black transition flex items-center gap-1.5 shadow-xs">
+                            <span>السؤال التالي</span>
+                            <i class="fa-solid fa-arrow-left mr-1"></i>
+                        </button>
+                    </div>
+
+                    <div id="quizScoreboard" class="hidden text-center py-6 space-y-5 bg-slate-50 rounded-2xl border border-beschool-border p-6">
+                        <div id="scoreIconContainer" class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto shadow-sm">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <h4 class="text-xl sm:text-2xl font-black text-beschool-navy">اكتمل التقييم بنجاح!</h4>
+                        <p class="text-sm font-black text-beschool-orange">الطالب: <span id="quizStudentNameDisplay">طالب متميز</span></p>
+                        <p id="quizScoreText" class="text-sm font-bold text-beschool-slate">درجتك المستحقة: 50 من 50</p>
+                        <div id="motivationCard" class="max-w-xl mx-auto p-4 sm:p-5 rounded-2xl border text-right space-y-2 shadow-xs transition"></div>
+                        <div class="max-w-xl mx-auto bg-white p-3 rounded-xl border border-beschool-border text-xs text-beschool-slate space-y-1">
+                            <p id="quizStatsDetails">صحيحة: 50 | غير صحيحة: 0</p>
+                        </div>
+                        <div class="flex flex-wrap justify-center gap-3 pt-2">
+                            <button onclick="resetQuizEngine()" class="px-5 py-2.5 rounded-xl bg-beschool-orange hover:bg-beschool-orangeDark text-white text-xs sm:text-sm font-bold transition flex items-center gap-2 shadow-xs">
+                                <i class="fa-solid fa-rotate-right"></i><span>إعادة الاختبار بالكامل</span>
+                            </button>
+                            <button onclick="switchNavTab('study')" class="px-5 py-2.5 rounded-xl bg-white border border-beschool-border text-beschool-navy text-xs sm:text-sm font-bold hover:bg-slate-100 transition flex items-center gap-2">
+                                <i class="fa-solid fa-book-open"></i><span>مراجعة الشرح</span>
+                            </button>
+                        </div>
+                        <div class="pt-6 border-t border-beschool-border text-right space-y-4">
+                            <h5 class="text-sm sm:text-base font-black text-beschool-navy flex items-center gap-2">
+                                <i class="fa-solid fa-clipboard-check text-beschool-orange"></i><span>مراجعة تفصيلية لجميع الأسئلة الـ 50:</span>
+                            </h5>
+                            <div id="quizReviewList" class="space-y-3"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <footer class="bg-white border-t border-beschool-border py-8 mt-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-5 text-center md:text-right">
+                <div class="flex flex-col items-center md:items-start leading-tight select-none">
+                    <div dir="ltr" class="flex items-baseline font-black text-2xl sm:text-3xl tracking-tight leading-none">
+                        <span class="text-beschool-orange font-black">be</span><span class="text-beschool-orange font-black">;</span><span class="text-beschool-navy font-black">school</span>
+                    </div>
+                    <span class="text-xs sm:text-sm font-black text-beschool-navy mt-1">مدرسة البرمجة</span>
+                    <span class="text-[11px] text-beschool-muted mt-1">الدرس 5-1: طرق جمع البيانات • الصف الثاني الثانوي</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        let currentStudentName = "";
+
+        function goToNameEntryScreen() {
+            document.getElementById('screen-landing').classList.add('hidden');
+            const nameScreen = document.getElementById('screen-name-entry');
+            nameScreen.classList.remove('hidden');
+            const input = document.getElementById('studentNameInput');
+            if (input) input.focus();
+        }
+
+        function goToLandingScreen() {
+            document.getElementById('screen-name-entry').classList.add('hidden');
+            document.getElementById('screen-landing').classList.remove('hidden');
+        }
+
+        function startPlatformWithStudentName() {
+            const input = document.getElementById('studentNameInput');
+            const errAlert = document.getElementById('nameErrorAlert');
+            const val = input ? input.value.trim() : "";
+
+            if (!val) {
+                if (errAlert) errAlert.classList.remove('hidden');
+                if (input) input.focus();
+                return;
+            }
+
+            if (errAlert) errAlert.classList.add('hidden');
+            currentStudentName = val;
+
+            const headerNameElem = document.getElementById('headerStudentName');
+            if (headerNameElem) headerNameElem.innerText = currentStudentName;
+
+            const scoreNameElem = document.getElementById('quizStudentNameDisplay');
+            if (scoreNameElem) scoreNameElem.innerText = currentStudentName;
+
+            document.getElementById('screen-name-entry').classList.add('hidden');
+            document.getElementById('screen-main-platform').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function exitToLanding() {
+            document.getElementById('screen-main-platform').classList.add('hidden');
+            document.getElementById('screen-name-entry').classList.add('hidden');
+            document.getElementById('screen-landing').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function switchNavTab(targetTab) {
+            const tabs = ['study', 'revision', 'book-solutions', 'questions'];
+            tabs.forEach(t => {
+                const pane = document.getElementById('pane-' + t);
+                const navBtn = document.getElementById('tabNav-' + t);
+                if (pane) pane.classList.add('hidden');
+                if (navBtn) navBtn.classList.remove('active');
+            });
+
+            const activePane = document.getElementById('pane-' + targetTab);
+            const activeNavBtn = document.getElementById('tabNav-' + targetTab);
+            if (activePane) activePane.classList.remove('hidden');
+            if (activeNavBtn) activeNavBtn.classList.add('active');
+
+            window.scrollTo({ top: 120, behavior: 'smooth' });
+        }
+
+        // ===================== المختبرات التفاعلية للدرس 5-1 =====================
+        // مولّد أرقام عشوائية ثابت البذرة (ليبقى المجتمع ثابتاً في كل مرة)
+        function seeded(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+        const pill = (on, col) => on
+            ? `lab-pill border-${col}-400 bg-${col}-50 text-${col}-800`
+            : 'lab-pill border-slate-200 bg-white text-slate-500 hover:bg-slate-100';
+
+        // ----- مختبر السلسلة -----
+        let pipeMode = 'good';
+        const pipeModes = {
+            good: { label: '<i class="fa-solid fa-circle-check ml-1"></i> جمع جيد: سحب عشوائي من كشوف كل الصفوف', col: 'emerald',
+                steps: ['حددنا السؤال بوضوح', 'عينة عشوائية من كل الطلاب', 'ترتيب الردود في جدول', 'حساب المتوسط بدقة', '≈ 3 ساعات — نتيجة يمكن الوثوق بها'],
+                bad: [], msg: '<i class="fa-solid fa-circle-check text-emerald-600 ml-1"></i> <strong>الجمع مناسب للسؤال</strong> (عينة من كل الطلاب)، فالتنظيم والتحليل يعملان على بيانات تمثل المدرسة، ويمكن <strong>تعميم النتيجة بثقة</strong>. وهذا ما يقصده الكتاب: التحليل الجيد يبدأ بجمع جيد.' },
+            bad: { label: '<i class="fa-solid fa-triangle-exclamation ml-1"></i> جمع منخفض الجودة: نسأل طلاب الصف الثالث في المكتبة فقط', col: 'rose',
+                steps: ['حددنا السؤال بوضوح', 'سؤال طلاب المكتبة من الصف الثالث فقط', 'ترتيب الردود في جدول', 'حساب المتوسط بدقة', '≈ 5 ساعات — نتيجة واثقة لكنها مضللة'],
+                bad: [1, 4], msg: '<i class="fa-solid fa-triangle-exclamation text-rose-600 ml-1"></i> لاحظ أن <strong>التنظيم والتحليل ما زالا «دقيقين» 100%</strong>… ومع ذلك فالنتيجة خاطئة! لأن العينة كلها من فئة تذاكر أكثر من غيرها. <strong>وقع الخطأ في مرحلة الجمع</strong>، ولا يستطيع أي حساب إصلاحه بعد ذلك.' },
+            off: { label: '<i class="fa-solid fa-ban ml-1"></i> بيانات غير مناسبة للسؤال: جدول قديم عن ساعات النوم', col: 'amber',
+                steps: ['حددنا السؤال بوضوح', 'استخدام بيانات عن ساعات النوم', 'ترتيب البيانات في جدول', 'حساب المتوسط بدقة', '≈ 8 ساعات — إجابة عن سؤال مختلف تماماً!'],
+                bad: [1, 4], msg: '<i class="fa-solid fa-ban text-amber-600 ml-1"></i> قد تكون البيانات نفسها سليمة، لكنها <strong>غير مناسبة لسؤالنا</strong> (فنحن نسأل عن المذاكرة وليس النوم). لذلك يقول الكتاب: في مرحلة الجمع يجب أن <strong>نخطط لما سيُجمع وكيف بما يتماشى مع غرض التحليل</strong>.' }
+        };
+        function setPipe(m) {
+            pipeMode = m;
+            Object.keys(pipeModes).forEach(k => {
+                const b = document.getElementById('pipeBtn-' + k);
+                b.innerHTML = pipeModes[k].label;
+                b.className = pill(k === m, pipeModes[k].col);
+            });
+            const d = pipeModes[m];
+            const names = ['1. الغرض', '2. الجمع', '3. التنظيم', '4. التحليل', 'النتيجة'];
+            const icons = ['fa-bullseye', 'fa-clipboard-list', 'fa-table', 'fa-calculator', 'fa-flag-checkered'];
+            document.getElementById('pipeFlow').innerHTML = d.steps.map((s, i) => {
+                const bad = d.bad.includes(i);
+                const c = bad ? 'border-rose-400 bg-rose-50 text-rose-900' : (i === 4 ? 'border-emerald-400 bg-emerald-50 text-emerald-900' : 'border-slate-200 bg-white text-slate-700');
+                return `<div class="p-2.5 rounded-xl border-2 ${c} space-y-1 ${i === 4 ? 'col-span-2 sm:col-span-1' : ''}"><i class="fa-solid ${bad ? 'fa-circle-exclamation' : icons[i]} text-base"></i><strong class="block font-black text-[11px]">${names[i]}</strong><span class="block text-[10px] font-bold leading-snug">${s}</span></div>`;
+            }).join('');
+            document.getElementById('pipeExplain').innerHTML = d.msg;
+        }
+
+        // ----- مختبر التصنيف (أولية/ثانوية) -----
+        const srcItems = [
+            ['طالبة وزعت استبياناً على زملائها لتعرف وقت نومهم من أجل بحثها هذا الأسبوع.', 'p', 'جمعته بنفسها مباشرة لغرض دراستها الحالية (استبيان).'],
+            ['باحث نزّل نتائج التعداد السكاني من الموقع الحكومي ليدرس التعليم.', 's', 'موجودة مسبقاً وجُمعت لغرض سابق (التعداد)، وهو يعيد استخدامها.'],
+            ['فريق المدرسة وقف عند المعمل وسجّل بنفسه عدد الطلاب الداخلين كل حصة.', 'p', 'ملاحظة مباشرة لغرض الدراسة الحالية.'],
+            ['معلم استخدم تقريراً منشوراً من جمعية صناعية عن استخدام الإنترنت.', 's', 'تقرير جمعه آخرون لغرض سابق.'],
+            ['طالب أجرى تجربة: قاس سرعة الكتابة لزملائه قبل وبعد التدريب.', 'p', 'التجربة من طرق جمع البيانات الأولية.'],
+            ['جمعتَ ردود استبيان في العام الماضي لمشروع قديم، واليوم تستخدمها في مشروع جديد مختلف.', 's', 'فخ! جُمعت لغرض سابق ثم يعاد استخدامها — والكتاب يقول: سواء جمعها آخرون أو الباحث نفسه سابقاً.'],
+            ['صحفي أجرى مقابلات مع أولياء الأمور لكتابة تحقيقه الحالي.', 'p', 'المقابلات المباشرة للغرض الحالي = أولية.'],
+            ['مهندس استخدم بيانات استطلاع من دراسة أجراها شخص آخر كما هي.', 's', 'بيانات دراسة سابقة لشخص آخر = ثانوية.']
+        ];
+        let srcAns = new Array(srcItems.length).fill(null);
+        function resetSrc() { srcAns = new Array(srcItems.length).fill(null); renderSrc(); }
+        function pickSrc(i, v) { if (srcAns[i] !== null) return; srcAns[i] = v; renderSrc(); }
+        function renderSrc() {
+            document.getElementById('srcGrid').innerHTML = srcItems.map((it, i) => {
+                const a = srcAns[i];
+                const done = a !== null, ok = a === it[1];
+                const btn = (v, txt, col) => {
+                    let cls = 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100';
+                    if (done && v === it[1]) cls = 'border-emerald-500 bg-emerald-600 text-white';
+                    else if (done && v === a) cls = 'border-rose-500 bg-rose-600 text-white';
+                    else if (done) cls = 'border-slate-200 bg-white text-slate-300';
+                    return `<button onclick="pickSrc(${i},'${v}')" class="ex-btn px-2.5 py-1 rounded-lg border-2 text-[11px] font-black ${cls}">${txt}</button>`;
+                };
+                return `<div class="p-3 rounded-xl border-2 ${done ? (ok ? 'border-emerald-300 bg-emerald-50/50' : 'border-rose-300 bg-rose-50/50') : 'border-slate-200 bg-white'} space-y-2">
+                    <p class="font-bold text-beschool-navy leading-relaxed">${i + 1}. ${it[0]}</p>
+                    <div class="flex gap-2">${btn('p', 'أولية', 'blue')}${btn('s', 'ثانوية', 'purple')}</div>
+                    ${done ? `<p class="text-[11px] font-bold ${ok ? 'text-emerald-800' : 'text-rose-800'}"><i class="fa-solid ${ok ? 'fa-circle-check' : 'fa-circle-xmark'} ml-1"></i>${ok ? 'إجابة صحيحة! ' : 'الإجابة: ' + (it[1] === 'p' ? 'أولية' : 'ثانوية') + ' — '}${it[2]}</p>` : ''}
+                </div>`;
+            }).join('');
+            const n = srcAns.filter(x => x !== null).length, c = srcAns.filter((x, i) => x === srcItems[i][1]).length;
+            document.getElementById('srcScore').innerHTML = `<i class="fa-solid fa-star text-amber-500 ml-1"></i> ${c} / ${n} من ${srcItems.length}`;
+        }
+
+        // ----- محاكي أخذ العينات -----
+        const GRADES = [
+            { n: 80, name: 'الصف الأول', base: 2, cls: 'bg-sky-400', bar: 'bg-sky-400' },
+            { n: 70, name: 'الصف الثاني', base: 3, cls: 'bg-amber-400', bar: 'bg-amber-400' },
+            { n: 50, name: 'الصف الثالث', base: 5, cls: 'bg-purple-500', bar: 'bg-purple-500' }
+        ];
+        const POP = (() => { const r = seeded(51); const p = []; GRADES.forEach((g, gi) => { for (let k = 0; k < g.n; k++) p.push({ g: gi, h: Math.max(0.5, g.base + (r() - 0.5) * 2) }); }); return p; })();
+        const POP_MEAN = POP.reduce((s, x) => s + x.h, 0) / POP.length;
+        let smpMode = null, smpSet = new Set();
+        function shuffleIdx(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+        const smpLabels = {
+            srs: ['<i class="fa-solid fa-shuffle ml-1"></i> عشوائية بسيطة', 'sky'],
+            strat: ['<i class="fa-solid fa-layer-group ml-1"></i> طبقية (حسب الصف)', 'emerald'],
+            easy: ['<i class="fa-solid fa-person-walking ml-1"></i> من يسهل الوصول إليه', 'rose'],
+            census: ['<i class="fa-solid fa-users ml-1"></i> تعداد شامل (الكل)', 'slate']
+        };
+        function drawSample(m) {
+            smpMode = m;
+            const all = POP.map((_, i) => i);
+            if (m === 'srs') smpSet = new Set(shuffleIdx(all).slice(0, 20));
+            else if (m === 'strat') { smpSet = new Set(); const quota = [8, 7, 5]; GRADES.forEach((g, gi) => shuffleIdx(all.filter(i => POP[i].g === gi)).slice(0, quota[gi]).forEach(i => smpSet.add(i))); }
+            else if (m === 'easy') smpSet = new Set(all.slice(0, 20));
+            else smpSet = new Set(all);
+            renderSample();
+        }
+        function renderSample() {
+            Object.keys(smpLabels).forEach(k => { const b = document.getElementById('smpBtn-' + k); b.innerHTML = smpLabels[k][0]; b.className = pill(k === smpMode, smpLabels[k][1]); });
+            document.getElementById('popGrid').innerHTML = POP.map((p, i) => `<span class="dot ${GRADES[p.g].cls} ${smpMode ? (smpSet.has(i) ? 'pick' : 'dim') : ''}" title="${GRADES[p.g].name}: ${p.h.toFixed(1)} ساعة"></span>`).join('');
+            document.getElementById('popMean').innerText = POP_MEAN.toFixed(1) + ' س';
+            const picked = [...smpSet].map(i => POP[i]);
+            const sm = picked.length ? picked.reduce((s, x) => s + x.h, 0) / picked.length : null;
+            document.getElementById('smpMean').innerText = sm === null ? '—' : sm.toFixed(1) + ' س';
+            document.getElementById('smpBars').innerHTML = '<strong class="block text-beschool-navy font-black text-xs mb-1">نسبة كل صف: المجتمع ▬ مقابل العينة ▬</strong>' + GRADES.map((g, gi) => {
+                const pp = Math.round(g.n / POP.length * 100);
+                const sp = picked.length ? Math.round(picked.filter(x => x.g === gi).length / picked.length * 100) : 0;
+                return `<div class="space-y-0.5"><div class="flex justify-between"><span>${g.name}</span><span class="font-mono">${pp}% ← ${picked.length ? sp + '%' : '—'}</span></div>
+                    <div class="h-2 rounded bg-slate-100 overflow-hidden"><div class="bar-fill h-2 ${g.bar} opacity-40" style="width:${pp}%"></div></div>
+                    <div class="h-2 rounded bg-slate-100 overflow-hidden"><div class="bar-fill h-2 ${g.bar}" style="width:${sp}%"></div></div></div>`;
+            }).join('');
+            const diff = sm === null ? 0 : Math.abs(sm - POP_MEAN);
+            const ex = document.getElementById('smpExplain');
+            if (!smpMode) ex.innerHTML = '<i class="fa-solid fa-hand-pointer text-beschool-orange ml-1"></i> اختر طريقة من الأعلى. كل نقطة = طالب، والنقاط المحاطة بحلقة هي العينة. (يظهر المتوسط الحقيقي للمجتمع هنا للمقارنة، لكننا في الواقع لا نعرفه — ولهذا نحتاج إلى عينة عادلة).';
+            else if (smpMode === 'srs') ex.innerHTML = `<i class="fa-solid fa-shuffle text-sky-600 ml-1"></i> <strong>عشوائية بسيطة:</strong> لكل طالب الفرصة نفسها (قرعة من كشف كل الطلاب = إطار المعاينة). متوسط العينة ${sm.toFixed(1)} قريب من الحقيقة ${POP_MEAN.toFixed(1)} (الفرق ${diff.toFixed(1)}). اضغط مرة أخرى لسحب عينة جديدة: تتغير النسب قليلاً في كل مرة بالمصادفة، وأحياناً يكون تمثيل أحد الصفوف أقل من حجمه.`;
+            else if (smpMode === 'strat') ex.innerHTML = `<i class="fa-solid fa-layer-group text-emerald-600 ml-1"></i> <strong>طبقية:</strong> قسمنا المجتمع إلى طبقات (الصفوف) لأنها <strong>مهمة لسؤالنا</strong>، وسحبنا عشوائياً من كل صف بنسبته (8 + 7 + 5). لاحظ أن نسب العينة <strong>مطابقة</strong> لنسب المجتمع في كل مرة، فضمنّا تمثيل كل فئة مهمة. متوسط العينة ${sm.toFixed(1)} مقابل الحقيقة ${POP_MEAN.toFixed(1)}.`;
+            else if (smpMode === 'easy') ex.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-rose-600 ml-1"></i> <strong>تحيز في أخذ العينات!</strong> سألنا أول 20 طالباً قابلناهم في فصول الصف الأول. أما الصفان الثاني والثالث فـ<strong>ليست لهما أي فرصة</strong>، فالعينة قالت ${sm.toFixed(1)} ساعة والحقيقة ${POP_MEAN.toFixed(1)}. الرقم مكتوب بثقة ومحسوب بشكل صحيح… لكنه <strong>يصف الصف الأول فقط</strong>، ولا يصح تعميمه على المدرسة.`;
+            else ex.innerHTML = `<i class="fa-solid fa-users text-slate-600 ml-1"></i> <strong>تعداد (حصر شامل):</strong> درسنا الـ 200 طالب جميعاً، فالنتيجة هي الحقيقة نفسها (${POP_MEAN.toFixed(1)}). لكن تخيّل أن المجتمع 100 ألف أو مليون… هنا يصبح الحصر الشامل <strong>صعباً أو مكلفاً</strong>، ولذلك نلجأ إلى <strong>مسح عينة</strong>.`;
+        }
+
+        // ----- كاشف التحيز -----
+        const biasOpts = ['تحيز الاختيار الذاتي', 'تحيز الاستجابة', 'تحيز الوقت / الموقع', 'لا يوجد تحيز واضح في الاختيار'];
+        const biasCases = [
+            ['قناة يوتيوب نشرت استطلاعاً «هل تحب الألعاب الإلكترونية؟» ومن يريد يشارك.', 0, 'يرد فقط من يرغب ويهتم بالموضوع.'],
+            ['سؤال الطلاب وجهاً لوجه أمام المعلم: «كم ساعة تذاكر يومياً؟» فبالغ كثيرون في الرقم.', 1, 'الطلاب اختاروا إجابة تبدو مرغوبة بدلاً من الدقيقة — المشكلة في طريقة الإجابة لا في الاختيار.'],
+            ['استطلاع عن المواصلات أُجري أمام محطة المترو الساعة 2 ظهراً يوم الثلاثاء فقط.', 2, 'التوقيت والمكان استبعدا الموظفين والطلاب الموجودين في أعمالهم ومدارسهم.'],
+            ['سحب 100 اسم بالقرعة من كشوف جميع طلاب المدرسة.', 3, 'اختيار عشوائي من إطار كامل: لكل طالب فرصة متساوية.'],
+            ['استبيان «رأيك في الكانتين» على جروب واتساب اختياري الاشتراك.', 0, 'المشتركون والمهتمون فقط هم من يردون.'],
+            ['سؤال الناس: «هل تتبرع بالدم بانتظام؟» فأجاب معظمهم «نعم» رغم أن الواقع أقل.', 1, 'إجابة تبدو أفضل اجتماعياً = تحيز الاستجابة.'],
+            ['مركز تسوق يستطلع زوار بعد ظهر يوم السبت فقط ويعتبرها رأي كل العملاء.', 2, 'من يأتون في أيام وأوقات أخرى غير ممثلين.'],
+            ['تقسيم سكان مدينة حسب الفئة العمرية ثم سحب عينة عشوائية من كل فئة بنسبتها.', 3, 'معاينة طبقية سليمة.']
+        ];
+        let biasIdx = 0, biasPick = null, biasRight = 0, biasDone = 0;
+        function renderBias() {
+            const c = biasCases[biasIdx];
+            document.getElementById('biasScore').innerHTML = `<i class="fa-solid fa-star text-amber-500 ml-1"></i> ${biasRight} / ${biasDone} • موقف ${biasIdx + 1} من ${biasCases.length}`;
+            const opts = biasOpts.map((o, i) => {
+                let cls = 'border-slate-200 bg-white text-beschool-navy hover:bg-slate-100';
+                if (biasPick !== null) cls = i === c[1] ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : (i === biasPick ? 'border-rose-500 bg-rose-50 text-rose-900' : 'border-slate-200 bg-white text-slate-300');
+                return `<button onclick="pickBias(${i})" class="ex-btn p-2.5 rounded-xl border-2 text-xs font-black text-right ${cls}">${o}</button>`;
+            }).join('');
+            document.getElementById('biasCard').innerHTML = `
+                <div class="p-3.5 rounded-xl bg-white border-2 border-orange-200 text-xs sm:text-sm font-bold text-beschool-navy leading-relaxed"><i class="fa-solid fa-clipboard-question text-beschool-orange ml-1"></i> ${c[0]}</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${opts}</div>
+                ${biasPick !== null ? `<div class="p-3 rounded-xl text-xs font-bold ${biasPick === c[1] ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'}"><i class="fa-solid ${biasPick === c[1] ? 'fa-circle-check' : 'fa-circle-xmark'} ml-1"></i>${biasPick === c[1] ? 'إجابة صحيحة! ' : 'الإجابة: ' + biasOpts[c[1]] + ' — '}${c[2]}</div>
+                <button onclick="nextBias()" class="px-4 py-2 rounded-xl bg-beschool-navy hover:bg-beschool-navyLight text-white text-xs font-black">${biasIdx === biasCases.length - 1 ? '<i class="fa-solid fa-rotate-right ml-1"></i> ابدأ من جديد' : 'الموقف التالي <i class="fa-solid fa-arrow-left mr-1"></i>'}</button>` : ''}`;
+        }
+        function pickBias(i) { if (biasPick !== null) return; biasPick = i; biasDone++; if (i === biasCases[biasIdx][1]) biasRight++; renderBias(); }
+        function nextBias() { biasPick = null; if (biasIdx === biasCases.length - 1) { biasIdx = 0; biasRight = 0; biasDone = 0; } else biasIdx++; renderBias(); }
+
+        // ----- محاكي الحجم لا يعالج التحيز -----
+        const SIZES = [50, 200, 1000, 5000, 20000, 100000];
+        const JIT = [0.9, -0.7, 0.5, -0.35, 0.2, 0.1];
+        function renderSize() {
+            const k = +document.getElementById('szRange').value, n = SIZES[k];
+            document.getElementById('szVal').innerText = n.toLocaleString('ar-EG') + ' مشارك';
+            const spread = 100 / Math.sqrt(n);
+            const web = Math.round(88 + JIT[k] * spread * 1.4), rnd = Math.round(40 + JIT[(k + 2) % 6] * spread * 1.4);
+            const row = (t, v, col, ic) => `<div class="space-y-1"><div class="flex justify-between"><span><i class="fa-solid ${ic} ml-1"></i>${t}</span><span class="font-mono font-black">${v}%</span></div>
+                <div class="relative h-4 rounded bg-slate-200 overflow-hidden"><div class="bar-fill h-4 ${col}" style="width:${v}%"></div><div class="absolute top-0 bottom-0 w-0.5 bg-beschool-navy" style="right:40%"></div></div></div>`;
+            document.getElementById('szBars').innerHTML =
+                row('استطلاع ويب مفتوح (يرد من يرغب)', web, 'bg-rose-400', 'fa-globe') +
+                row('عينة عشوائية من إطار كامل', rnd, 'bg-emerald-500', 'fa-shuffle') +
+                '<p class="text-[10px] text-slate-500"><span class="inline-block w-3 h-0.5 bg-beschool-navy align-middle"></span> الخط الكحلي = الحقيقة (40%)</p>';
+            document.getElementById('szExplain').innerHTML = k < 3
+                ? '<i class="fa-solid fa-circle-info text-blue-600 ml-1"></i> مع عدد صغير، تتذبذب النتيجتان قليلاً بالمصادفة. حرّك الشريط وكبّر العدد…'
+                : `<i class="fa-solid fa-triangle-exclamation text-rose-600 ml-1"></i> مع ${n.toLocaleString('ar-EG')} مشارك: الاستطلاع المفتوح <strong>استقر على رقم بعيد جداً</strong> عن الحقيقة — رقم «واثق» لأن عدد المشاركين ضخم، لكنه <strong>خاطئ</strong> لأن من ردّوا هم المهتمون بالقراءة. أما العينة العشوائية فتقترب من 40%. أي أن <strong>كِبَر العدد لا يُصلح عيب طريقة الاختيار</strong>؛ فالتحيز عيب في «مَن الذي مُثِّل» وليس في «كم عددهم».`;
+        }
+
+        // ===================== البطاقات =====================
+        const flashcards = [
+            { term: "جمع البيانات", en: "Data Collection", def: "المرحلة الأولى في تحليل البيانات (الجمع ← التنظيم ← التحليل): التخطيط لما سيُجمع من بيانات وكيف بما يتماشى مع غرض التحليل.", tag: "bg-orange-100 text-beschool-orange", back: "bg-beschool-orange" },
+            { term: "البيانات الأولية", en: "Primary Data", def: "بيانات يجمعها الباحث أو الفريق مباشرة لغرض الدراسة الحالية: استبيانات، مقابلات، ملاحظات، تجارب. مصممة لتناسب السؤال لكنها تحتاج وقتاً وجهداً وتكلفة.", tag: "bg-blue-100 text-blue-800", back: "bg-blue-900" },
+            { term: "البيانات الثانوية", en: "Secondary Data", def: "بيانات موجودة مسبقاً جُمعت لغرض سابق ثم يعاد استخدامها (جمعها آخرون أو الباحث نفسه سابقاً). توفر وقتاً وتكلفة، لكن يجب فحص طريقة جمعها وتعريفاتها ونقصها وتحيزاتها ومناسبتها.", tag: "bg-purple-100 text-purple-800", back: "bg-purple-900" },
+            { term: "المجتمع الإحصائي", en: "Population", def: "جميع الأفراد أو العناصر التي نريد أن تنطبق عليها الدراسة (المجموعة الكاملة التي يشملها التحليل).", tag: "bg-slate-200 text-slate-700", back: "bg-beschool-navy" },
+            { term: "العينة", en: "Sample", def: "جزء من المجتمع الإحصائي ندرسه (يُمسح فعلياً) ونريد أن يمثله قدر الإمكان.", tag: "bg-orange-100 text-beschool-orange", back: "bg-beschool-orange" },
+            { term: "أخذ العينات", en: "Sampling", def: "اختيار عينة من المجتمع الإحصائي. وتختلف موثوقية الاستنتاجات اختلافاً كبيراً حسب طريقة أخذ العينات.", tag: "bg-emerald-100 text-emerald-800", back: "bg-emerald-900" },
+            { term: "التعداد / مسح العينة", en: "Census / Sample Survey", def: "دراسة جميع الوحدات = حصر شامل أو تعداد. دراسة عينة مختارة = مسح عينة.", tag: "bg-amber-100 text-amber-800", back: "bg-amber-900" },
+            { term: "المعاينة العشوائية البسيطة", en: "Simple Random Sampling", def: "اختيار وحدات عشوائياً من إطار المجتمع، بحيث تكون لكل وحدة فرصة معروفة ومتساوية. أساسية وسهلة لكنها تحتاج إطاراً مناسباً.", tag: "bg-sky-100 text-sky-800", back: "bg-sky-900" },
+            { term: "المعاينة الطبقية", en: "Stratified Sampling", def: "تقسيم المجتمع إلى فئات (طبقات) مهمة لسؤال الدراسة ثم اختيار عينة من كل فئة وفق تصميم محدد؛ تساعد على تمثيل فئات مهمة وتحسين الدقة.", tag: "bg-emerald-100 text-emerald-800", back: "bg-emerald-900" },
+            { term: "تحيز أخذ العينات", en: "Sampling Bias", def: "انحراف يحدث عندما تجعل طريقة الاختيار بعض أفراد المجتمع أكثر أو أقل احتمالاً للتمثيل، فتكون النتائج أقل تمثيلاً وقد يصبح تعميمها غير موثوق.", tag: "bg-rose-100 text-rose-800", back: "bg-rose-900" },
+            { term: "أنواع التحيز الثلاثة", en: "Self-selection • Response • Time/Location", def: "اختيار ذاتي: يرد الراغبون فقط. استجابة: إجابات تبدو مرغوبة لا دقيقة. وقت/موقع: قصر الاستطلاع على توقيت أو مكان يستبعد فئات.", tag: "bg-rose-100 text-rose-800", back: "bg-rose-900" },
+            { term: "تقليل التحيز", en: "Reducing Bias", def: "تحيز المعاينة يقل بتحسين إطار المعاينة وطريقة اختيار المشاركين وتوقيت الوصول إليهم. أما صياغة الأسئلة فتقلل أخطاء القياس وتحيز الاستجابة (مشكلة مختلفة).", tag: "bg-blue-100 text-blue-800", back: "bg-blue-900" }
+        ];
+        function escHtml(s) { return String(s).replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+        function renderFlashcards() {
+            document.getElementById('flashcardsGrid').innerHTML = flashcards.map((c, i) => `
+                <div class="flashcard perspective-1000 h-44 cursor-pointer" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner relative w-full h-full transform-style-3d">
+                        <div class="backface-hidden absolute inset-0 bg-slate-50 rounded-2xl p-5 border border-beschool-border flex flex-col items-center justify-center text-center shadow-xs">
+                            <span class="text-[10px] font-black ${c.tag} px-2 py-0.5 rounded-full mb-2">المصطلح ${i + 1}</span>
+                            <h4 class="font-extrabold text-base text-beschool-navy">${c.term}<br><span class="text-xs font-mono text-beschool-muted">${c.en}</span></h4>
+                            <span class="text-[11px] text-beschool-muted mt-3"><i class="fa-solid fa-arrows-rotate ml-1"></i> انقر لرؤية التعريف</span>
+                        </div>
+                        <div class="backface-hidden rotate-y-180 absolute inset-0 ${c.back} text-white rounded-2xl p-5 flex flex-col items-center justify-center text-center">
+                            <p class="text-xs leading-relaxed ${c.back === 'bg-beschool-orange' ? 'text-white' : 'text-slate-200'}">${escHtml(c.def)}</p>
+                        </div>
+                    </div>
+                </div>`).join('');
+        }
+
+        // ===================== صالة التدريب =====================
+        // (1) صح وخطأ
+        const tfItems = [
+            ['البيانات الأولية هي بيانات سبق جمعها ونشرها من قِبل آخرين.', false, 'هذا وصف البيانات الثانوية؛ الأولية يجمعها الباحث مباشرة لغرض دراسته الحالية.'],
+            ['يسمى اختيار عينة من مجتمع إحصائي «أخذ العينات».', true, 'تعريف الكتاب بالنص.'],
+            ['البيانات الأولية أكثر موثوقية من الثانوية دائماً وبشكل تلقائي.', false, 'موثوقية الأولية لا تكون عالية تلقائياً؛ تعتمد على جودة التصميم والتنفيذ.'],
+            ['البيانات الثانوية قد تكون جمعها الباحث نفسه سابقاً لغرض آخر.', true, 'الكتاب: «سواء جمعها آخرون أو الباحث نفسه سابقاً».'],
+            ['المعاينة الطبقية تمنح كل فرد في المجتمع فرصة متساوية تماماً بالضرورة.', false, 'هذه صفة المعاينة العشوائية البسيطة في النموذج البسيط؛ الطبقية تختار من كل طبقة وفق تصميم محدد.'],
+            ['المعاينة العشوائية البسيطة تحتاج إلى إطار مناسب يمكن الاختيار منه عشوائياً.', true, 'نص الكتاب: طريقة أساسية وسهلة الفهم، لكنها تحتاج إلى إطار مناسب.'],
+            ['دراسة جميع وحدات المجتمع تسمى «مسح عينة».', false, 'دراسة الجميع = حصر شامل (تعداد)؛ مسح العينة = دراسة عينة مختارة.'],
+            ['عند وجود تحيز في أخذ العينات قد لا تكون الاستنتاجات قابلة للتطبيق على المجتمع كله.', true, 'وصف صحيح لأثر التحيز (من المثال المحلول).'],
+            ['إذا كان التحليل دقيقاً فإن جودة البيانات المجمعة لا تؤثر في النتائج.', false, 'البيانات غير المناسبة أو منخفضة الجودة تعطي نتائج مضللة مهما كان التنظيم والتحليل دقيقين.'],
+            ['تحيز الاستجابة ناتج عن اختيار المستجيبين إجابات تبدو مرغوبة بدلاً من الدقيقة.', true, 'مثال الكتاب: الإبلاغ عن وقت دراسة أطول مما كان فعلياً.'],
+            ['استبيان ويب مفتوح لأي شخص يُعد مثالاً على المعاينة العشوائية البسيطة.', false, 'هنا يرد الراغبون فقط = تحيز الاختيار الذاتي، وليس اختياراً عشوائياً.'],
+            ['صياغة أسئلة الاستبيان بعناية تعالج أساساً تحيز المعاينة الناتج عن الاختيار.', false, 'الصياغة تقلل أخطاء القياس وتحيز الاستجابة؛ وهي مشكلة مختلفة عن تحيز المعاينة.'],
+            ['يمكن الجمع بين البيانات الأولية والثانوية في دراسة واحدة بحسب الغرض والقيود.', true, 'نص الكتاب.'],
+            ['البيانات الثانوية لا تحتاج إلى أي فحص لأنها منشورة.', false, 'يجب فحص طريقة جمعها وتعريفاتها ونقصها وتحيزاتها ومدى مناسبتها للسؤال الحالي.'],
+            ['قصر الاستطلاع على توقيت أو مكان معين قد يستبعد فئات ويسبب تحيزاً.', true, 'تحيز الوقت/الموقع.'],
+            ['المعاينة الطبقية قد تساعد على تمثيل فئات مهمة وتحسين الدقة إذا اختيرت الطبقات والنسب جيداً.', true, 'نص الكتاب.'],
+            ['العينة غير المتوازنة قد تعطي استنتاجاً واثقاً لكنه خاطئ.', true, 'من الفكرة الرئيسة للدرس.'],
+            ['كلما زاد عدد المشاركين في استطلاع ويب مفتوح أصبحت نتيجته ممثلة للمجتمع تلقائياً.', false, 'كِبَر العدد لا يصلح عيب طريقة الاختيار؛ سيظل المستجيبون هم المهتمون فقط.'],
+            ['من أمثلة البيانات الأولية: الاستبيانات والمقابلات والملاحظات والتجارب.', true, 'أمثلة الكتاب.'],
+            ['يمكن تقليل تحيز المعاينة بتحسين إطار المعاينة وطريقة اختيار المشاركين وتوقيت الوصول إليهم.', true, 'نص الكتاب.']
+        ];
+        let tfAns = new Array(tfItems.length).fill(null);
+        function resetTF() { tfAns = new Array(tfItems.length).fill(null); renderTF(); }
+        function pickTF(i, v) { if (tfAns[i] !== null) return; tfAns[i] = v; renderTF(); }
+        function renderTF() {
+            document.getElementById('tfList').innerHTML = tfItems.map((it, i) => {
+                const a = tfAns[i], done = a !== null, ok = a === it[1];
+                const b = (v, txt) => {
+                    let cls = 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100';
+                    if (done && v === it[1]) cls = 'border-emerald-500 bg-emerald-600 text-white';
+                    else if (done && v === a) cls = 'border-rose-500 bg-rose-600 text-white';
+                    else if (done) cls = 'border-slate-200 bg-white text-slate-300';
+                    return `<button onclick="pickTF(${i},${v})" class="tf-btn w-10 h-9 rounded-lg border-2 font-black text-sm ${cls}">${txt}</button>`;
+                };
+                return `<div class="p-3 rounded-xl border-2 ${done ? (ok ? 'border-emerald-300 bg-emerald-50/40' : 'border-rose-300 bg-rose-50/40') : 'border-slate-200 bg-slate-50'}">
+                    <div class="flex items-start gap-3"><div class="flex gap-1.5 shrink-0">${b(true, '✓')}${b(false, '✗')}</div><p class="flex-1 font-bold text-beschool-navy leading-relaxed pt-1.5">${i + 1}. ${it[0]}</p></div>
+                    ${done ? `<p class="mt-2 text-[11px] sm:text-xs font-bold ${ok ? 'text-emerald-800' : 'text-rose-800'}"><i class="fa-solid ${ok ? 'fa-circle-check' : 'fa-circle-xmark'} ml-1"></i>${ok ? 'إجابة صحيحة! ' : 'العبارة ' + (it[1] ? 'صحيحة' : 'خاطئة') + ' — '}${it[2]}</p>` : ''}
+                </div>`;
+            }).join('');
+            const n = tfAns.filter(x => x !== null).length, c = tfAns.filter((x, i) => x === tfItems[i][1]).length;
+            document.getElementById('tfScore').innerHTML = `<i class="fa-solid fa-star text-amber-500 ml-1"></i> ${c} / ${n} من ${tfItems.length}`;
+        }
+
+        // (2) التوصيل
+        const matchItems = [
+            ['البيانات الثانوية', 'بيانات سبق أن جُمعت لغرض مختلف ثم يعاد استخدامها'],
+            ['إطار المعاينة', 'قائمة الوحدات التي يمكن الاختيار منها عشوائياً'],
+            ['المعاينة الطبقية', 'تقسيم المجتمع إلى فئات مهمة ثم الاختيار من كل فئة'],
+            ['تحيز الاستجابة', 'إجابات تبدو مرغوبة بدلاً من الإجابات الدقيقة'],
+            ['التعداد (الحصر الشامل)', 'دراسة جميع وحدات المجتمع'],
+            ['تحيز الاختيار الذاتي', 'لا يستجيب إلا من يرغبون في الاستجابة'],
+            ['المجتمع الإحصائي', 'جميع الأفراد أو العناصر التي نريد أن تنطبق عليها الدراسة'],
+            ['العينة', 'الجزء الذي يُفحص فعلياً ونريده أن يمثل الكل']
+        ];
+        let matchOrder = [];
+        function renderMatch() {
+            matchOrder = shuffleIdx(matchItems.map((_, i) => i));
+            const letters = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح'];
+            const opts = '<option value="">— اختر —</option>' + matchOrder.map((mi, k) => `<option value="${mi}">${letters[k]}) ${matchItems[mi][1]}</option>`).join('');
+            document.getElementById('matchList').innerHTML = matchItems.map((it, i) => `
+                <div id="mRow${i}" class="p-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center gap-2">
+                    <strong class="sm:w-48 shrink-0 text-beschool-navy font-black">${i + 1}. ${it[0]}</strong>
+                    <select id="mSel${i}" class="flex-1 p-2 rounded-lg border-2 border-slate-200 bg-white text-xs font-bold text-slate-700 focus:border-beschool-orange focus:outline-none">${opts}</select>
+                    <span id="mMark${i}" class="w-5 text-center"></span>
+                    <span id="mFix${i}" class="text-[11px] font-bold text-emerald-800 sm:w-full block hidden"></span>
+                </div>`).join('');
+            document.getElementById('matchResult').innerHTML = '';
+        }
+        function checkMatch() {
+            let c = 0;
+            matchItems.forEach((it, i) => {
+                const v = document.getElementById('mSel' + i).value, ok = v !== '' && +v === i;
+                if (ok) c++;
+                document.getElementById('mRow' + i).className = 'p-2.5 rounded-xl border-2 flex flex-col sm:flex-row sm:items-center gap-2 ' + (ok ? 'border-emerald-300 bg-emerald-50' : 'border-rose-300 bg-rose-50');
+                document.getElementById('mMark' + i).innerHTML = ok ? '<i class="fa-solid fa-circle-check text-emerald-600"></i>' : `<i class="fa-solid fa-circle-xmark text-rose-600" title="${it[1]}"></i>`;
+                const fx = document.getElementById('mFix' + i);
+                fx.innerText = ok ? '' : 'الإجابة الصحيحة: ' + it[1];
+                fx.classList.toggle('hidden', ok);
+            });
+            document.getElementById('matchResult').innerHTML = `<span class="${c === matchItems.length ? 'text-emerald-700' : 'text-beschool-orange'}">نتيجتك: ${c} / ${matchItems.length}${c === matchItems.length ? ' — ممتاز!' : ''}</span>`;
+        }
+
+        // (3) الإكمال
+        const fillBank = ['البيانات الأولية', 'البيانات الثانوية', 'المجتمع الإحصائي', 'العينة', 'أخذ العينات', 'مسح عينة', 'التعداد', 'إطار المعاينة', 'تحيز الاستجابة', 'تحيز الاختيار الذاتي', 'المعاينة الطبقية', 'المعاينة العشوائية البسيطة'];
+        const fillItems = [
+            ['في تحليل البيانات يمكن استخدام ____ التي تُجمع مباشرة لغرض الدراسة الحالية.', 'البيانات الأولية'],
+            ['____ هي بيانات موجودة مسبقاً جُمعت لغرض سابق ويعاد استخدامها.', 'البيانات الثانوية'],
+            ['عندما يصعب دراسة المجتمع كله نستخدم ____ لاختيار جزء منه.', 'أخذ العينات'],
+            ['الجزء الذي نفحصه فعلياً من المجتمع ونريده أن يمثله يسمى ____.', 'العينة'],
+            ['دراسة عينة مختارة من المجتمع تسمى ____.', 'مسح عينة'],
+            ['دراسة جميع وحدات المجتمع حصراً تسمى حصراً شاملاً أو ____.', 'التعداد'],
+            ['القائمة التي نسحب منها الأسماء بالقرعة في المعاينة العشوائية تسمى ____.', 'إطار المعاينة'],
+            ['لضمان تمثيل الصفوف الثلاثة في عينة من المدرسة نستخدم ____.', 'المعاينة الطبقية'],
+            ['استطلاع على صفحة ويب لم يرد عليه إلا المهتمون مثال على ____.', 'تحيز الاختيار الذاتي'],
+            ['مبالغة الطلاب في عدد ساعات مذاكرتهم مثال على ____.', 'تحيز الاستجابة']
+        ];
+        const fillAns = new Array(fillItems.length).fill(null);
+        function pickFill(i, v) { if (!v) return; fillAns[i] = v; renderFill(); }
+        function renderFill() {
+            document.getElementById('fillList').innerHTML = fillItems.map((it, i) => {
+                const a = fillAns[i], done = a !== null, ok = a === it[1];
+                const sel = done
+                    ? `<span class="inline-block px-2 py-0.5 rounded-lg font-black ${ok ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white line-through'}">${a}</span>${ok ? '' : ` <span class="inline-block px-2 py-0.5 rounded-lg font-black bg-emerald-100 text-emerald-900">${it[1]}</span>`}`
+                    : `<select onchange="pickFill(${i}, this.value)" class="p-1 rounded-lg border-2 border-orange-300 bg-orange-50 text-xs font-black text-beschool-navy"><option value="">….. اختر …..</option>${fillBank.map(w => `<option>${w}</option>`).join('')}</select>`;
+                const parts = it[0].split('____');
+                return `<div class="p-3 rounded-xl border-2 ${done ? (ok ? 'border-emerald-300 bg-emerald-50/40' : 'border-rose-300 bg-rose-50/40') : 'border-slate-200 bg-slate-50'} font-bold text-beschool-navy leading-loose">${i + 1}. ${parts[0]}${sel}${parts[1]}</div>`;
+            }).join('');
+            const n = fillAns.filter(x => x !== null).length, c = fillAns.filter((x, i) => x === fillItems[i][1]).length;
+            document.getElementById('fillScore').innerHTML = `<i class="fa-solid fa-star text-amber-500 ml-1"></i> ${c} / ${n} من ${fillItems.length}`;
+        }
+
+        // (4) مقالي وفكر كمهندس
+        const essays = [
+            ['قارن بين البيانات الأولية والثانوية من حيث: من جمعها، والوقت والتكلفة، والمناسبة للسؤال، مع مثال لكل منهما.', 'الأولية: يجمعها الباحث مباشرة للدراسة الحالية • قد تتطلب وقتاً وجهداً وتكلفة • يمكن تصميمها لتناسب السؤال (مثال: استبيان توزعه على زملائك). الثانوية: موجودة مسبقاً جُمعت لغرض سابق • قد توفر وقتاً وتكلفة • قد تناسب السؤال أو لا تناسبه، فيجب فحص طريقة جمعها وتعريفاتها ونقصها وتحيزاتها (مثال: إحصاءات سكانية نشرتها الحكومة).'],
+            ['متى تفضّل جمع بيانات أولية رغم تكلفتها؟ اذكر مثالاً.', 'عندما لا توجد بيانات ثانوية تناسب السؤال (اختلاف التعريفات أو الفئات أو قِدَم البيانات أو وجود تحيز فيها)، أو عندما يكون السؤال محدداً جداً. مثال: إدارة مدرسة تريد معرفة رأي طلابها في جدول جديد؛ لا يوجد تقرير جاهز عن ذلك، فتصمم استبياناً بنفسها.'],
+            ['باحث استخدم بيانات ثانوية دون فحص طريقة جمعها وتعريفاتها. ما المخاطر المحتملة؟', 'قد تكون البيانات جُمعت بتعريفات مختلفة عن سؤاله، أو فيها نقص، أو جُمعت بطريقة متحيزة، أو لا تناسب السؤال الحالي؛ فيصل إلى نتائج مضللة مهما كان تحليله دقيقاً.'],
+            ['اشرح الفرق بين المعاينة العشوائية البسيطة والمعاينة الطبقية، مع مثال لكل منهما.', 'العشوائية البسيطة: اختيار الوحدات عشوائياً من إطار المجتمع بحيث تكون لكل وحدة فرصة معروفة ومتساوية (مثال: سحب 100 اسم بالقرعة من كشوف كل طلاب المدرسة). الطبقية: تقسيم المجتمع إلى فئات مهمة لسؤال الدراسة ثم اختيار عينة من كل فئة (مثال: تقسيم الطلاب حسب الصف ثم السحب العشوائي من كل صف بنسبته).'],
+            ['مدرسة فيها 2000 طالب وتريد معرفة رأيهم في الأنشطة المدرسية. اقترح خطة معاينة مناسبة وعلّل اختيارك.', 'المجتمع: جميع الطلاب الـ 2000. الإطار: كشوف الفصول. الطريقة: معاينة طبقية حسب الصف (لأن الاهتمام بالأنشطة قد يختلف بين الصفوف)، مع سحب عشوائي من كل صف بنسبة حجمه. التعليل: تضمن تمثيل كل صف وتقلل تحيز الاختيار، بدلاً من سؤال أعضاء نادٍ واحد أو من يسهل الوصول إليهم.'],
+            ['اذكر ثلاثة من مصادر تحيز أخذ العينات مع مثال لكل منها.', '1) تحيز الاختيار الذاتي: استطلاع ويب يرد عليه المهتمون فقط. 2) تحيز الاستجابة: طلاب يبالغون في وقت دراستهم. 3) تحيز الوقت/الموقع: استطلاع أمام محطة بعد ظهيرة أيام الأسبوع يستبعد الموظفين والطلاب.'],
+            ['علّل: كِبَر عدد المشاركين في استبيان ويب مفتوح لا يكفي وحده للوثوق بنتيجته.', 'لأن المشكلة في طريقة الاختيار لا في العدد: من يستجيب هم الراغبون والمهتمون فقط (اختيار ذاتي)، فتظل العينة غير ممثلة مهما كبرت، وتعطي نتيجة واثقة لكنها خاطئة.'],
+            ['اشرح كيف يمكن تقليل تحيز أخذ العينات عند تصميم استبيان ميداني.', 'بتحسين إطار المعاينة (قائمة كاملة بالمجتمع)، واختيار المشاركين عشوائياً (بسيطة أو طبقية) بدلاً من الأسهل وصولاً، وتنويع توقيت ومكان الوصول إليهم حتى لا تُستبعد فئات. (أما صياغة الأسئلة بصدق فتقلل تحيز الاستجابة وأخطاء القياس).'],
+            ['فكّر كمهندس: طالب سأل 120 زميلاً من فريق كرة القدم فقط عن «إلغاء حصة الألعاب» فكانت النتيجة 90% ضد الإلغاء، ثم عمّمها على المدرسة. (أ) سمِّ نوع المشكلة. (ب) لماذا لا تُعمم؟ (جـ) اقترح تصميماً أفضل.', '(أ) تحيز في أخذ العينات (اختيار عينة من فئة واحدة متأثرة بالموضوع). (ب) بقية طلاب المدرسة لم تكن لهم أي فرصة للتمثيل، فالنتيجة تصف فريق الكرة لا المدرسة. (جـ) عينة عشوائية أو طبقية من كشوف المدرسة مع تمثيل كل الصفوف.'],
+            ['فكّر كمهندس: تطبيق توصيل نشر استطلاعاً على صفحته فشارك 200 عميل بإرادتهم من أصل 20 ألفاً وقالوا: 85% راضون. لماذا لا تُعمم النتيجة؟ وما أول إجراء لتحسين التصميم؟', 'لأنه تحيز اختيار ذاتي: شارك من أراد فقط (غالباً الأكثر حماساً أو تفاعلاً مع الصفحة)، فلا تمثل العينة كل العملاء. أول إجراء: سحب عينة عشوائية من قائمة كل العملاء (إطار المعاينة) والتواصل معهم مباشرة.'],
+            ['فكّر كمهندس: شركة ناشئة وجدت تقريراً منشوراً عن رضا العملاء في قطاعها منذ ثلاث سنوات. هل تكتفي به؟', 'لا تكتفي به قبل الفحص: هي بيانات ثانوية، فيجب فحص هل تعريفاتها وفئاتها تناسب سؤالها (رضا عملائها هي لا عملاء القطاع كله)، وهل طريقة جمعها سليمة وغير متحيزة. إن لم تناسب السؤال، تجمع بيانات أولية من عملائها بعينة عادلة، ويمكنها الجمع بين النوعين.'],
+            ['فكّر كمهندس: نادي الإذاعة المدرسية (500 طالب) أمامه خياران لمعرفة أنسب وقت للحلقة: (1) توزيع الاستبيان على الواقفين في الكانتين وقت الفسحة فقط، (2) سحب أسماء بالقرعة من كشوف الفصول بنسبة عدد طلاب كل صف. أيهما تختار ولماذا؟', 'الخيار (2): يستخدم إطار معاينة كاملاً (الكشوف) وسحباً عشوائياً طبقياً يمثل كل الصفوف. أما (1) فيستبعد من لا يذهبون للكانتين في الفسحة (تحيز وقت/موقع). والبيانات في الحالتين أولية لأن النادي يجمعها بنفسه لسؤاله الحالي.']
+        ];
+        function renderEssays() {
+            document.getElementById('essayAccordion').innerHTML = essays.map((e, i) => `
+                <div class="rounded-xl border border-slate-200 overflow-hidden">
+                    <div class="p-3.5 bg-slate-50 space-y-2">
+                        <p class="font-bold text-beschool-navy leading-relaxed">${i + 1}. ${e[0]}</p>
+                        <button onclick="toggleEssay(${i})" class="px-3 py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-800 text-[11px] font-black hover:bg-emerald-50"><i id="essayIcon_${i}" class="fa-solid fa-eye ml-1"></i> <span id="essayLbl_${i}">اكشف نموذج الإجابة</span></button>
+                    </div>
+                    <div id="essayBody_${i}" class="hidden p-3.5 bg-emerald-50 border-t border-emerald-200 text-emerald-900 font-bold leading-relaxed">${e[1]}</div>
+                </div>`).join('');
+        }
+        function toggleEssay(i) {
+            const b = document.getElementById('essayBody_' + i);
+            b.classList.toggle('hidden');
+            const open = !b.classList.contains('hidden');
+            document.getElementById('essayLbl_' + i).innerText = open ? 'إخفاء الإجابة' : 'اكشف نموذج الإجابة';
+            document.getElementById('essayIcon_' + i).className = 'fa-solid ' + (open ? 'fa-eye-slash' : 'fa-eye') + ' ml-1';
+        }
+
+        // ===================== الملخص: نسخ واستماع =====================
+        function copySummaryTextL51() {
+            const summaryString = `
+ملخص الدرس 5-1: طرق جمع البيانات
+منصة be;school مدرسة البرمجة
+1. تحليل البيانات: الجمع ← التنظيم ← التحليل (بعد توضيح الغرض). الجمع هو المرحلة الأولى: نخطط لما سيُجمع وكيف. البيانات غير المناسبة أو منخفضة الجودة تعطي نتائج مضللة مهما كان التحليل دقيقاً.
+2. البيانات الأولية: يجمعها الباحث مباشرة للدراسة الحالية (استبيانات، مقابلات، ملاحظات، تجارب). مصممة لتناسب السؤال، لكنها تتطلب وقتاً وجهداً وتكلفة، وجودتها تعتمد على التصميم والتنفيذ.
+3. البيانات الثانوية: موجودة مسبقاً جُمعت لغرض سابق (آخرون أو الباحث نفسه سابقاً). توفر وقتاً وتكلفة، لكن افحص طريقة جمعها وتعريفاتها ونقصها وتحيزاتها ومناسبتها. ويمكن الجمع بين النوعين.
+4. المجتمع الإحصائي = الكل. العينة = الجزء الذي نفحصه. أخذ العينات = اختيار العينة. الحصر الشامل/التعداد = الكل، مسح العينة = عينة مختارة.
+5. المعاينة العشوائية البسيطة: فرصة معروفة ومتساوية لكل وحدة (تحتاج إطاراً مناسباً). المعاينة الطبقية: تقسيم المجتمع لفئات مهمة ثم الاختيار من كل فئة.
+6. تحيز المعاينة: طريقة الاختيار تجعل بعض الأفراد أكثر أو أقل احتمالاً للتمثيل. أنواعه: اختيار ذاتي، استجابة، وقت/موقع.
+7. تقليل تحيز المعاينة: إطار المعاينة + طريقة الاختيار + التوقيت. الصياغة تعالج تحيز الاستجابة (مشكلة مختلفة).
+8. الخلاصة: العينة غير المتوازنة تعطي استنتاجاً واثقاً لكنه خاطئ.
+            `.trim();
+            const temp = document.createElement('textarea');
+            temp.value = summaryString;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            const label = document.getElementById('copyBtnLabel51');
+            label.innerText = "تم النسخ بنجاح!";
+            setTimeout(() => { label.innerText = "نسخ الملخص"; }, 2000);
+        }
+        let isTTSActive51 = false;
+        let preferredVoiceL51 = null;
+        function detectEgyptianVoiceL51() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            preferredVoiceL51 = voices.find(v => v.lang === 'ar-EG' || v.lang.includes('ar_EG') || v.name.includes('Egypt') || v.name.includes('Egyptian'))
+                || voices.find(v => v.lang.startsWith('ar')) || null;
+        }
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = detectEgyptianVoiceL51;
+            detectEgyptianVoiceL51();
+        }
+        function resetTTSUI51() {
+            isTTSActive51 = false;
+            document.getElementById('ttsIcon51').className = "fa-solid fa-volume-high";
+            document.getElementById('ttsLabel51').innerText = "استمع إلى الملخص صوتياً";
+        }
+        function readSummaryAloudL51() {
+            if (!('speechSynthesis' in window)) return;
+            if (isTTSActive51) { window.speechSynthesis.cancel(); resetTTSUI51(); return; }
+            window.speechSynthesis.cancel();
+            const speechContent = "ملخص الدرس الأول من الفصل الخامس: طرق جمع البيانات، من منصة بي سكول مدرسة البرمجة. " +
+                "أولاً: يسير التحليل وفق ثلاث مراحل: الجمع، ثم التنظيم، ثم التحليل. والجمع هو المرحلة الأولى، وإذا كانت البيانات غير مناسبة أو منخفضة الجودة، فستكون النتيجة مضللة مهما كان التحليل دقيقاً. " +
+                "ثانياً: البيانات الأولية تجمعها بنفسك لسؤالك الحالي، مثل الاستبيان والمقابلة والملاحظة والتجربة، وتكون مناسبة لسؤالك تماماً لكنها تتطلب وقتاً وجهداً وتكلفة. أما البيانات الثانوية فهي موجودة مسبقاً لغرض سابق، وتوفر الوقت والتكلفة، لكن يجب فحص طريقة جمعها وتعريفاتها ونقصها وتحيزها، ومدى مناسبتها لسؤالك. " +
+                "ثالثاً: المجتمع الإحصائي هو الكل، والعينة هي الجزء الذي نفحصه، وأخذ العينات هو اختيار العينة. ودراسة الكل تسمى تعداداً أو حصراً شاملاً، ودراسة جزء تسمى مسح عينة. " +
+                "المعاينة العشوائية البسيطة تعني الاختيار بالقرعة بحيث يكون لكل فرد الفرصة نفسها، والمعاينة الطبقية تعني تقسيم المجتمع إلى فئات مهمة ثم الاختيار من كل فئة. " +
+                "رابعاً: تحيز المعاينة يحدث عندما تمنح طريقة الاختيار بعض الأفراد فرصة أكبر من غيرهم. وأنواعه: تحيز الاختيار الذاتي، أي أن من يرغب فقط هو من يرد. وتحيز الاستجابة، أي أن يختار المشارك إجابة تبدو مقبولة بدلاً من الحقيقة. وتحيز الوقت أو المكان. " +
+                "والخلاصة: العينة غير المتوازنة تعطي نتيجة تبدو واثقة جداً، لكنها خاطئة.";
+            const utter = new SpeechSynthesisUtterance(speechContent);
+            utter.lang = 'ar-EG'; utter.rate = 1.18; utter.pitch = 1.05;
+            if (!preferredVoiceL51) detectEgyptianVoiceL51();
+            if (preferredVoiceL51) utter.voice = preferredVoiceL51;
+            utter.onend = resetTTSUI51; utter.onerror = resetTTSUI51;
+            window.speechSynthesis.speak(utter);
+            isTTSActive51 = true;
+            document.getElementById('ttsIcon51').className = "fa-solid fa-pause text-beschool-orange";
+            document.getElementById('ttsLabel51').innerText = "إيقاف الاستماع";
+        }
+
+        // بنك الـ 50 سؤالاً المشتقة من كتاب الوزارة (الدرس 5-1) — مع تفسير لكل اختيار
+        const quizRaw = [
+            ["مفهوم أساسي", "البيانات التي يجمعها الباحث بنفسه مباشرة لغرض دراسته الحالية تسمى بيانات:", ["ثانوية", "أولية", "منشورة", "تاريخية"], 1,
+                ["الثانوية موجودة مسبقاً لغرض سابق.", "تعريف الكتاب: تُجمع مباشرة لغرض الدراسة الحالية.", "ليست من تقسيم الدرس.", "ليست من تقسيم الدرس."]],
+            ["مفهوم أساسي", "البيانات الموجودة مسبقاً التي جُمعت لغرض سابق ثم يعاد استخدامها لغرض جديد تسمى بيانات:", ["أولية", "تجريبية", "خام", "ثانوية"], 3,
+                ["الأولية تُجمع حديثاً للغرض الحالي.", "التجارب من طرق جمع البيانات الأولية.", "ليست من تقسيم الدرس.", "تعريف الكتاب للبيانات الثانوية."]],
+            ["مفهوم أساسي", "تسلسل تحليل البيانات كما في الكتاب (بعد توضيح الغرض) هو:", ["الجمع ← التنظيم ← التحليل", "التحليل ← الجمع ← التنظيم", "التنظيم ← التحليل ← الجمع", "الجمع ← التحليل ← التنظيم"], 0,
+                ["نص الكتاب: الجمع أولاً ثم التنظيم ثم التحليل.", "لا يمكن التحليل قبل وجود بيانات.", "الجمع هو المرحلة الأولى.", "التنظيم يسبق التحليل."]],
+            ["مفهوم أساسي", "في مرحلة جمع البيانات، من الضروري:", ["البدء بالحسابات مباشرة", "حذف البيانات القديمة فقط", "التخطيط لما سيُجمع من بيانات وكيف بما يتماشى مع غرض التحليل", "اختيار أسهل الناس وصولاً"], 2,
+                ["الحسابات في مرحلة التحليل.", "ليس هذا تعريف المرحلة.", "نص الكتاب.", "هذا يسبب تحيزاً."]],
+            ["بما تفسر", "إذا كانت البيانات غير مناسبة للسؤال أو منخفضة الجودة، فإن النتائج:", ["تصبح دقيقة إذا كان التحليل دقيقاً", "قد تكون مضللة مهما كان التنظيم والتحليل دقيقين", "لا تتأثر أبداً", "تتحسن تلقائياً مع التنظيم"], 1,
+                ["التحليل الدقيق لا يصلح بيانات سيئة.", "نص الكتاب: طريقة الجمع تؤثر بقوة في جودة التحليل.", "بل تتأثر بقوة.", "التنظيم لا يصلح خطأ الجمع."]],
+            ["مفهوم أساسي", "أيٌّ مما يأتي يُعد مثالاً على البيانات الأولية؟", ["تقرير حكومي منشور", "بحث منشور في مجلة", "نتائج تعداد سكاني منشورة", "استبيان يصممه الباحث ويوزعه لدراسته"], 3,
+                ["منشور سابقاً = ثانوي لمستخدمه.", "بحث منشور = ثانوي.", "منشور سابقاً = ثانوي.", "جمع مباشر للغرض الحالي = أولي."]],
+            ["مفهوم أساسي", "أيٌّ مما يأتي يُعد مثالاً على البيانات الثانوية؟", ["إحصاءات سكانية نشرتها الحكومة", "مقابلات أجراها الباحث بنفسه", "تجربة صممها الباحث", "ملاحظة ميدانية سجلها الباحث"], 0,
+                ["موجودة مسبقاً وجمعها آخرون لغرض سابق.", "المقابلة المباشرة = أولية.", "التجربة = أولية.", "الملاحظة المباشرة = أولية."]],
+            ["مفهوم أساسي", "من طرق جمع البيانات الأولية المذكورة في الكتاب:", ["التقارير الحكومية فقط", "الأبحاث المنشورة", "الاستبيانات والمقابلات والملاحظات والتجارب", "بيانات استطلاع سابق كما هي"], 2,
+                ["تقارير جاهزة = ثانوية.", "منشورة = ثانوية.", "أمثلة الكتاب على الأولية.", "إعادة استخدام = ثانوية."]],
+            ["بما تفسر", "الميزة الأساسية للبيانات الأولية أنها:", ["مجانية دائماً", "يمكن تصميم طريقة جمعها لتناسب السؤال", "أسرع دائماً", "خالية من التحيز تلقائياً"], 1,
+                ["قد تتطلب تكلفة.", "نص الكتاب: يمكن تصميم طريقة الجمع لتناسب السؤال.", "قد تتطلب وقتاً وجهداً.", "جودتها تعتمد على التصميم والتنفيذ."]],
+            ["بما تفسر", "من عيوب البيانات الأولية أنها:", ["لا تناسب السؤال أبداً", "يجمعها آخرون دائماً", "لا يمكن الوثوق بها أبداً", "قد تتطلب وقتاً وجهداً وتكلفة"], 3,
+                ["بل يمكن تصميمها لتناسبه.", "الأولية يجمعها الباحث نفسه.", "مبالغة؛ تعتمد على الجودة.", "نص الكتاب."]],
+            ["بما تفسر", "من مزايا البيانات الثانوية أنها:", ["قد توفر وقتاً وتكلفة", "تناسب كل سؤال دائماً", "لا تحتاج إلى أي فحص", "خالية من التحيز"], 0,
+                ["نص الكتاب: جاهزة فلا تحتاج جمعاً جديداً.", "قد تناسب السؤال أو لا تناسبه.", "يجب فحصها.", "قد تحتوي تحيزات يجب فحصها."]],
+            ["الكتاب المدرسي", "قبل استخدام بيانات ثانوية يجب على الباحث أن:", ["يستخدمها مباشرة دون فحص", "يحذف نصفها عشوائياً", "يفحص طريقة جمعها وتعريفاتها ونقصها وتحيزاتها ومدى مناسبتها", "يحولها إلى بيانات أولية"], 2,
+                ["خطأ؛ الفحص ضروري.", "لا معنى لذلك.", "نص الكتاب.", "لا يمكن تحويلها؛ الأولية تُجمع من جديد."]],
+            ["فخ امتحان", "أي العبارات التالية صحيحة؟", ["البيانات الأولية موثوقة تلقائياً لأنها جديدة", "موثوقية البيانات الأولية تعتمد على جودة التصميم والتنفيذ", "البيانات الثانوية غير مناسبة دائماً", "لا يجوز الجمع بين النوعين في دراسة واحدة"], 1,
+                ["الكتاب: موثوقيتها لا تكون عالية تلقائياً.", "نص الكتاب.", "قد تناسب السؤال أو لا تناسبه.", "يمكن الجمع بينهما بحسب الغرض والقيود."]],
+            ["فخ امتحان", "بيانات جمعتها أنت العام الماضي لمشروع قديم وتعيد استخدامها اليوم لمشروع مختلف تُعد بيانات:", ["أولية لأنك جمعتها بنفسك", "شاملة", "عشوائية", "ثانوية لأنها جُمعت لغرض سابق ويعاد استخدامها"], 3,
+                ["المعيار الغرض: جُمعت لغرض سابق.", "ليس تصنيفاً للنوع.", "ليس تصنيفاً للنوع.", "الكتاب: سواء جمعها آخرون أو الباحث نفسه سابقاً."]],
+            ["فخ امتحان", "التعداد السكاني الحكومي الذي تُنزّله وتستخدمه في بحثك يُعد بالنسبة لك:", ["بيانات ثانوية", "بيانات أولية", "عينة متحيزة بالضرورة", "مسح عينة"], 0,
+                ["موجودة مسبقاً وتعيد استخدامها.", "الأولية للجهة التي جمعته لا لك.", "لا يلزم ذلك.", "التعداد يدرس الجميع."]],
+            ["الكتاب المدرسي", "من الخيارات التالية، الأنسب كطريقة لجمع بيانات أولية:", ["استخدام بيانات إحصائية نشرتها جهة حكومية", "الاستشهاد بأرقام من تقرير جمعية صناعية", "إنشاء استبيان يناسب غرضك الخاص وجمع الردود", "استخدام بيانات استطلاع من دراسة سابقة كما هي"], 2,
+                ["ثانوية.", "ثانوية.", "إجابة تدرّب 2 (1).", "ثانوية."]],
+            ["مفهوم أساسي", "جميع الأفراد أو العناصر التي نريد أن تنطبق عليها الدراسة يسمون:", ["العينة", "المجتمع الإحصائي", "إطار المعاينة", "المتغيرات"], 1,
+                ["العينة جزء فقط.", "تعريف الكتاب.", "الإطار قائمة نختار منها.", "ليست من مفاهيم الدرس."]],
+            ["مفهوم أساسي", "الجزء الذي ندرسه فعلياً من المجتمع ونريد أن يمثله قدر الإمكان يسمى:", ["التعداد", "الحصر الشامل", "الطبقة", "العينة"], 3,
+                ["التعداد يدرس الكل.", "الحصر الشامل = الكل.", "الطبقة فئة داخل المجتمع.", "تعريف الكتاب."]],
+            ["مفهوم أساسي", "عملية اختيار عينة من المجتمع الإحصائي تسمى:", ["أخذ العينات", "التنظيم", "التحليل", "التعداد"], 0,
+                ["تعريف الكتاب.", "مرحلة لاحقة.", "مرحلة لاحقة.", "التعداد يدرس الكل."]],
+            ["مفهوم أساسي", "دراسة جميع وحدات المجتمع الإحصائي تسمى:", ["مسح عينة", "معاينة طبقية", "حصراً شاملاً أو تعداداً", "معاينة عشوائية"], 2,
+                ["مسح العينة = جزء.", "طريقة لاختيار عينة.", "نص الكتاب.", "طريقة لاختيار عينة."]],
+            ["مفهوم أساسي", "دراسة عينة مختارة من المجتمع تسمى:", ["تعداداً", "مسح عينة", "حصراً شاملاً", "بيانات ثانوية"], 1,
+                ["التعداد = الكل.", "نص الكتاب.", "الحصر الشامل = الكل.", "تصنيف آخر لمصدر البيانات."]],
+            ["الكتاب المدرسي", "موثوقية الاستنتاجات المتحصل عليها من العينة:", ["لا تتأثر بطريقة الاختيار", "ثابتة دائماً", "تعتمد على الحاسوب فقط", "تختلف اختلافاً كبيراً حسب طريقة أخذ العينات"], 3,
+                ["بل تتأثر كثيراً.", "تختلف حسب الطريقة.", "ليست الفكرة.", "نص الكتاب."]],
+            ["بما تفسر", "نلجأ إلى دراسة عينة بدلاً من المجتمع كله عندما:", ["يكون فحص المجتمع كله صعباً أو مكلفاً", "يكون المجتمع صغيراً جداً", "نريد نتيجة متحيزة", "تكون البيانات ثانوية"], 0,
+                ["نص مقدمة الدرس.", "المجتمع الصغير يسهل حصره.", "لا أحد يريد ذلك.", "لا علاقة."]],
+            ["مفهوم أساسي", "الطريقة التي تُختار فيها الوحدات عشوائياً من إطار المجتمع بحيث تكون لكل وحدة فرصة معروفة ومتساوية هي المعاينة:", ["الطبقية", "الذاتية", "العشوائية البسيطة", "الشاملة"], 2,
+                ["الطبقية تقسم أولاً لفئات.", "ليست طريقة معاينة بل نوع تحيز.", "تعريف الكتاب.", "ليست من طرق الدرس."]],
+            ["مفهوم أساسي", "الطريقة التي يُقسَّم فيها المجتمع إلى فئات مهمة ثم تُختار عينة من كل فئة هي المعاينة:", ["العشوائية البسيطة", "الطبقية", "الشاملة", "الذاتية"], 1,
+                ["البسيطة لا تقسم.", "تعريف الكتاب.", "ليست طريقة في الدرس.", "ليست طريقة معاينة."]],
+            ["الكتاب المدرسي", "تحتاج المعاينة العشوائية البسيطة إلى:", ["تقسيم المجتمع إلى طبقات أولاً", "اختيار أسهل الناس وصولاً", "صياغة الأسئلة فقط", "إطار مناسب يمكن الاختيار منه عشوائياً"], 3,
+                ["هذه الطبقية.", "هذا تحيز.", "لا علاقة بالاختيار.", "نص الكتاب."]],
+            ["الكتاب المدرسي", "قد تساعد المعاينة الطبقية على:", ["تمثيل فئات مهمة وتحسين الدقة إذا اختيرت الطبقات والنسب جيداً", "إلغاء الحاجة إلى العينة", "جعل كل الإجابات صادقة", "دراسة كل الوحدات"], 0,
+                ["نص الكتاب.", "هي طريقة لاختيار عينة.", "الصدق يتعلق بالاستجابة.", "هذا التعداد."]],
+            ["فخ امتحان", "«المعاينة الطبقية تمنح كل فرد في المجتمع فرصة متساوية تماماً في الاختيار» — هذه العبارة:", ["صحيحة دائماً", "صحيحة فقط في الاستبيانات", "خاطئة؛ هذه صفة المعاينة العشوائية البسيطة في النموذج البسيط", "صحيحة إذا كانت الطبقات كثيرة"], 2,
+                ["الطبقية تختار من كل طبقة وفق تصميم محدد.", "لا علاقة.", "الفرصة المتساوية وصف البسيطة.", "عدد الطبقات لا يجعلها كذلك."]],
+            ["الكتاب المدرسي", "لدراسة وقت المذاكرة لدى جميع طلاب مدرسة مع مراعاة الفروق بين الصفوف، الطريقة الأنسب:", ["المسح الشامل لصف واحد", "المعاينة الطبقية", "استطلاع ويب مفتوح", "سؤال الأصدقاء"], 1,
+                ["لا يمثل المدرسة.", "إجابة تدرّب 2 (2) الموقف 1.", "اختيار ذاتي.", "تحيز."]],
+            ["الكتاب المدرسي", "لمعرفة آراء جميع الناخبين المؤهلين في مدينة دون تحيز، الطريقة الأنسب في الكتاب:", ["استطلاع أمام محطة واحدة", "استطلاع ويب مفتوح", "سؤال من يسهل الوصول إليهم", "المعاينة العشوائية البسيطة"], 3,
+                ["تحيز وقت/موقع.", "اختيار ذاتي.", "تحيز.", "إجابة تدرّب 2 (2) الموقف 2."]],
+            ["الكتاب المدرسي", "أي الخيارات التالية يصف طرق أخذ العينات بأفضل شكل؟", ["المعاينة الطبقية: يُقسَّم المجتمع إلى طبقات وتُختار عينة عشوائياً من كل طبقة", "المعاينة العشوائية البسيطة: يختار القائم بالاستطلاع المشاركين الأسهل جمعاً", "المعاينة العشوائية البسيطة: يُقسَّم المجتمع إلى طبقات ويُختار ممثل من كل طبقة", "المسح الشامل: يُمسح جزء فقط من المجتمع"], 0,
+                ["إجابة تمرين 3 (2).", "الأسهل جمعاً ليس عشوائياً بل يسبب تحيزاً.", "هذا وصف الطبقية لا البسيطة.", "الشامل يمسح الكل."]],
+            ["مفهوم أساسي", "تحيز المعاينة هو انحراف يحدث عندما:", ["تكون الأسئلة طويلة", "تجعل طريقة اختيار العينة بعض أفراد المجتمع أكثر أو أقل احتمالاً للتمثيل", "يكون الحاسوب بطيئاً", "تكون العينة عشوائية"], 1,
+                ["الطول ليس التعريف.", "تعريف الكتاب.", "لا علاقة.", "العشوائية تقلل التحيز."]],
+            ["مفهوم أساسي", "الخطر الأساسي للعينة المتحيزة أنها:", ["ترفع تكلفة الدراسة", "تبطئ الحسابات", "تمنع التنظيم", "تجعل النتائج أقل تمثيلاً وقد يصبح تعميمها غير موثوق"], 3,
+                ["ليس الخطر الأساسي.", "لا علاقة.", "لا علاقة.", "نص الكتاب."]],
+            ["مفهوم أساسي", "التحيز الناتج عن استجابة من يرغبون في الاستجابة فقط يسمى تحيز:", ["الاستجابة", "الوقت/الموقع", "الاختيار الذاتي", "القياس"], 2,
+                ["الاستجابة = إجابة مرغوبة غير دقيقة.", "قصر الوقت أو المكان.", "تعريف الكتاب.", "ليس من الأنواع الثلاثة في الجدول."]],
+            ["مفهوم أساسي", "اختيار المستجيبين إجابات تبدو مرغوبة بدلاً من الإجابة الدقيقة يسمى تحيز:", ["الاستجابة", "الاختيار الذاتي", "الوقت/الموقع", "الطبقات"], 0,
+                ["تعريف الكتاب.", "يتعلق بمن يشارك.", "يتعلق بالتوقيت والمكان.", "ليس نوع تحيز."]],
+            ["مفهوم أساسي", "إجراء استطلاع أمام محطة بعد ظهيرة أيام الأسبوع مما يستبعد الموظفين والطلاب مثال على تحيز:", ["الاستجابة", "الوقت/الموقع", "الاختيار الذاتي", "البيانات الثانوية"], 1,
+                ["لا يتعلق بصدق الإجابة.", "مثال الكتاب.", "لا يتعلق برغبة المستجيب.", "ليس نوع تحيز."]],
+            ["سؤال تطبيقي", "إبلاغ الطلاب عن «وقت دراسة» أطول مما كان فعلياً مثال على:", ["تحيز الوقت/الموقع", "المعاينة الطبقية", "تحيز الاختيار الذاتي", "تحيز الاستجابة"], 3,
+                ["لا علاقة بالمكان.", "طريقة اختيار سليمة.", "يتعلق بمن يشارك.", "مثال الكتاب."]],
+            ["سؤال تطبيقي", "استطلاع عبر الويب يستطيع أي شخص المشاركة فيه، فاستجاب أصحاب الاهتمام العالي فقط. نوع التحيز:", ["الاختيار الذاتي", "الاستجابة", "الوقت/الموقع", "لا يوجد تحيز"], 0,
+                ["مثال الكتاب.", "لم يُذكر أن الإجابات غير صادقة.", "المشكلة ليست في الوقت/المكان.", "يوجد تحيز واضح."]],
+            ["الكتاب المدرسي", "أي الخيارات التالية مثال حدث فيه تحيز في أخذ العينات؟", ["مسح 100 طالب اختيروا بالقرعة من جميع طلاب المدرسة", "تقسيم السكان إلى طبقات عمرية ومسح عينة عشوائية من كل طبقة", "مقابلة المارة أمام المحطة بعد ظهيرة أيام الأسبوع واعتبار النتائج آراء جميع المواطنين", "تصميم صياغة الأسئلة بعناية لتكون الإجابات صادقة"], 2,
+                ["عشوائية بسيطة سليمة.", "طبقية سليمة.", "إجابة تدرّب 2 (3).", "ممارسة جيدة تعالج تحيز الاستجابة."]],
+            ["الكتاب المدرسي", "يمكن تقليل تحيز المعاينة عن طريق تحسين:", ["لون الاستبيان", "إطار المعاينة وطريقة اختيار المشاركين وتوقيت الوصول إليهم", "سرعة الحاسوب", "عدد الأسئلة فقط"], 1,
+                ["لا علاقة.", "نص الكتاب.", "لا علاقة.", "لا يعالج الاختيار."]],
+            ["فخ امتحان", "صياغة أسئلة الاستطلاع وطريقة الإجابة تساعدان أساساً على تقليل:", ["تحيز المعاينة الناتج عن الاختيار", "حجم المجتمع", "تكلفة البيانات الثانوية", "أخطاء القياس وتحيز الاستجابة"], 3,
+                ["الكتاب: هذه مشكلة مختلفة.", "لا علاقة.", "لا علاقة.", "نص الكتاب."]],
+            ["الكتاب المدرسي", "أي مما يلي لا يُعد طريقة مناسبة لتقليل تحيز أخذ العينات؟", ["تقييد توقيت وموقع الاستطلاع وجمع الردود من أشخاص في ظروف محددة", "اختيار المشاركين دون تحيز من المجتمع بأكمله", "اختيار العينة مع مراعاة طبقات المجتمع", "تحسين إطار المعاينة"], 0,
+                ["هذا يسبب تحيز الوقت/الموقع (إجابة تمرين 3 (3)).", "طريقة مناسبة.", "طريقة مناسبة (طبقية).", "طريقة مناسبة."]],
+            ["بما تفسر", "قد يقلل الاختيار العشوائي بعض أنواع تحيز الاختيار إذا طُبّق بطريقة سليمة، لكن تعميم النتائج يجب أن يراعي أيضاً:", ["لون العينة", "اسم الباحث", "حجم العينة وإطار المعاينة وعدم الاستجابة وأخطاء القياس", "نوع الحاسوب"], 2,
+                ["لا معنى.", "لا علاقة.", "نص الكتاب.", "لا علاقة."]],
+            ["فكر كمهندس", "استطلاع ويب مفتوح شارك فيه 100 ألف شخص، وعينة عشوائية مصممة جيداً من 400 شخص. أيهما أجدر بالثقة للتعميم ولماذا؟", ["الويب لأن عدده أكبر", "العينة العشوائية لأن طريقة اختيارها أقل تحيزاً", "متساويان دائماً", "لا يمكن الحكم أبداً"], 1,
+                ["كبر العدد لا يصلح الاختيار الذاتي.", "الطريقة هي الأساس.", "ليسا متساويين.", "يمكن الحكم من طريقة الاختيار."]],
+            ["فكر كمهندس", "طالب سأل 120 زميلاً من فريق كرة القدم فقط عن إلغاء حصة الألعاب، ثم عمّم النتيجة على المدرسة. المشكلة الأساسية:", ["العدد 120 صغير جداً فقط", "الأسئلة لم تكن مكتوبة", "استخدم بيانات ثانوية", "عينة من فئة واحدة متأثرة بالموضوع فلا تمثل المدرسة"], 3,
+                ["حتى لو زاد العدد من نفس الفريق ستبقى المشكلة.", "ليست المشكلة.", "هو جمعها بنفسه = أولية.", "تحيز في أخذ العينات."]],
+            ["فكر كمهندس", "تريد استطلاع 40 طالباً من 800 حول جدول جديد مع تمثيل كل صف. أفضل خطة:", ["سحب عشوائي من كشوف كل صف بنسبة حجمه", "سؤال أول 40 طالباً عند البوابة", "نشر الاستطلاع على جروب اختياري", "سؤال أصدقائك المقربين"], 0,
+                ["معاينة طبقية بإطار كامل.", "تحيز وقت/موقع.", "اختيار ذاتي.", "تحيز اختيار."]],
+            ["فكر كمهندس", "مركز تسوق يستطلع زوار بعد ظهر السبت فقط. أفضل تغيير يجعل العينة أكثر عدالة:", ["زيادة عدد زوار السبت المسؤولين", "تغيير لون الاستمارة", "توزيع الاستطلاع على أيام وأوقات مختلفة", "حذف الإجابات السلبية"], 2,
+                ["نفس التحيز بعدد أكبر.", "لا علاقة.", "يعالج تحيز الوقت/الموقع.", "يزيد التحيز."]],
+            ["فكر كمهندس", "عند تجربة سؤال الاستبيان على 8 إلى 10 زملاء أولاً، يجب أن تنتبه إلى أن هذه المجموعة:", ["عينة ممثلة للمدرسة بالضرورة", "ليست بالضرورة عينة ممثلة للمدرسة", "تغني عن العينة الحقيقية", "تعداد شامل"], 1,
+                ["الكتاب ينبه على العكس.", "نص ورشة فكّر كمهندس.", "هي تجربة للسؤال فقط.", "التعداد = الكل."]],
+            ["سؤال تطبيقي", "فصل فيه 30 طالباً فقط، والمعلم يريد معرفة رأي طلاب هذا الفصل تحديداً ويسهل عليه سؤالهم جميعاً. الأنسب:", ["مسح عينة من 5 طلاب", "استطلاع ويب مفتوح", "حصر شامل (سؤال الـ 30 كلهم)", "سؤال الصف الأول فقط"], 2,
+                ["لا داعي للعينة إذا كان فحص الكل سهلاً.", "اختيار ذاتي بلا داعٍ.", "نلجأ للعينة عندما يكون فحص المجتمع كله صعباً أو مكلفاً؛ وهنا ليس كذلك.", "خارج المجتمع المطلوب."]],
+            ["ختام الدرس 5-1", "ما الفكرة الرئيسة للدرس؟", ["الحساب الدقيق وحده يكفي لتحليل موثوق", "البيانات الأولية دائماً أفضل", "كلما كبرت العينة اختفى التحيز", "التحليل الموثوق يعتمد على الجمع؛ والعينة غير المتوازنة تعطي استنتاجاً واثقاً لكنه خاطئ"], 3,
+                ["الكتاب: لا على الحساب وحده.", "اختر بحسب الغرض.", "الحجم لا يعالج عيب الاختيار.", "نص الفكرة الرئيسة."]]
+        ];
+        const quizBank = quizRaw.map(([type, q, choices, correctIndex, why]) => ({ type, q, choices, correctIndex, hint: why[correctIndex] }));
+        const QUIZ_WHY = quizRaw.map(r => r[4]);
+        // ===== Instant answer feedback (replaces per-question hints) =====
+        quizBank.forEach((it, i) => { it.why = (typeof QUIZ_WHY !== 'undefined' && QUIZ_WHY[i]) ? QUIZ_WHY[i] : []; });
+        const FB_TXT = { letters: ['أ','ب','ج','د'], align: 'text-right', iconGap: 'ml-1', tagCorrect: 'الإجابة الصحيحة', tagYours: 'إجابتك',
+            correct: 'إجابة صحيحة! أحسنت.', wrong: 'إجابة خاطئة، والإجابة الصحيحة موضّحة باللون الأخضر.',
+            whyRight: (l) => `لماذا (${l}) هي الإجابة الصحيحة؟`, whyWrong: (l) => `لماذا إجابتك (${l}) خاطئة؟`,
+            scoreSoFar: (c, n) => `نتيجتك حتى الآن: ${c} / ${n}`, locked: 'تم تثبيت الإجابة' };
+        function fbEsc(s) { return String(s); }
+        function quizScoreSoFar() {
+            let answered = 0, correct = 0;
+            quizBank.forEach((it, i) => { if (selectedOptions[i] !== null) { answered++; if (selectedOptions[i] === it.correctIndex) correct++; } });
+            return { answered, correct };
+        }
+        function buildChoicesHtml(qData, qIdx) {
+            const picked = selectedOptions[qIdx];
+            const locked = picked !== null;
+            let html = '';
+            qData.choices.forEach((cText, i) => {
+                const isCorrect = i === qData.correctIndex;
+                const isPicked = picked === i;
+                let box = 'border-beschool-border hover:bg-slate-50 font-medium cursor-pointer';
+                let circle = 'bg-white text-beschool-slate border-slate-300';
+                let mark = FB_TXT.letters[i];
+                let tag = '';
+                if (locked) {
+                    if (isCorrect) {
+                        box = 'border-emerald-500 bg-emerald-50 font-black ring-1 ring-emerald-500 cursor-default';
+                        circle = 'bg-emerald-600 text-white border-emerald-600';
+                        mark = '<i class="fa-solid fa-check"></i>';
+                        tag = `<span class="shrink-0 text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-600 text-white">${FB_TXT.tagCorrect}</span>`;
+                    } else if (isPicked) {
+                        box = 'border-rose-500 bg-rose-50 font-black ring-1 ring-rose-500 cursor-default';
+                        circle = 'bg-rose-600 text-white border-rose-600';
+                        mark = '<i class="fa-solid fa-xmark"></i>';
+                        tag = `<span class="shrink-0 text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-600 text-white">${FB_TXT.tagYours}</span>`;
+                    } else {
+                        box = 'border-beschool-border bg-white opacity-60 font-medium cursor-default';
+                    }
+                }
+                html += `
+                    <div ${locked ? '' : `onclick="pickQuizAnswer(${i})"`} class="p-3 sm:p-3.5 rounded-xl border ${box} transition flex items-center gap-3 ${FB_TXT.align}">
+                        <div class="w-6 h-6 rounded-full border flex items-center justify-center text-xs font-bold ${circle} shrink-0">${mark}</div>
+                        <span class="flex-1 text-xs sm:text-sm text-beschool-navy leading-relaxed">${cText}</span>
+                        ${tag}
+                    </div>`;
+            });
+            return html;
+        }
+        function whyRight(qData) { return (qData.why && qData.why[qData.correctIndex]) || qData.hint; }
+        function whyWrong(qData, i) { return (qData.why && qData.why[i]) || ''; }
+        function buildFeedbackHtml(qData, qIdx) {
+            const picked = selectedOptions[qIdx];
+            if (picked === null) return '';
+            const ok = picked === qData.correctIndex;
+            const s = quizScoreSoFar();
+            const L = FB_TXT.letters;
+            const wrongWhy = ok ? '' : whyWrong(qData, picked);
+            return `
+                <div id="quizFeedback" class="fb-pop p-3.5 sm:p-4 rounded-xl border-2 ${ok ? 'border-emerald-300 bg-emerald-50/70' : 'border-rose-300 bg-rose-50/70'} space-y-2.5 ${FB_TXT.align}">
+                    <div class="flex items-center gap-2 font-black text-sm sm:text-base ${ok ? 'text-emerald-800' : 'text-rose-800'}">
+                        <i class="fa-solid ${ok ? 'fa-circle-check text-emerald-600' : 'fa-circle-xmark text-rose-600'} text-lg"></i>
+                        <span>${ok ? FB_TXT.correct : FB_TXT.wrong}</span>
+                    </div>
+                    <div class="p-2.5 rounded-lg bg-white border border-emerald-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <strong class="block text-emerald-800 mb-0.5"><i class="fa-solid fa-check ${FB_TXT.iconGap}"></i>${FB_TXT.whyRight(L[qData.correctIndex])}</strong>
+                        ${whyRight(qData)}
+                    </div>
+                    ${!ok ? `<div class="p-2.5 rounded-lg bg-white border border-rose-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <strong class="block text-rose-800 mb-0.5"><i class="fa-solid fa-xmark ${FB_TXT.iconGap}"></i>${FB_TXT.whyWrong(L[picked])}</strong>
+                        ${wrongWhy}
+                    </div>` : ''}
+                    <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-slate-500 pt-0.5">
+                        <span><i class="fa-solid fa-star text-amber-500 ${FB_TXT.iconGap}"></i>${FB_TXT.scoreSoFar(s.correct, s.answered)}</span>
+                        <span><i class="fa-solid fa-lock ${FB_TXT.iconGap}"></i>${FB_TXT.locked}</span>
+                    </div>
+                </div>`;
+        }
+        function pickQuizAnswer(choiceIdx) {
+            if (selectedOptions[curQIdx] !== null) return;
+            selectedOptions[curQIdx] = choiceIdx;
+            renderQuestion();
+            const fb = document.getElementById('quizFeedback');
+            if (fb) {
+                const r = fb.getBoundingClientRect();
+                if (r.bottom > window.innerHeight) fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+        function navStateClass(idx) {
+            const a = selectedOptions[idx];
+            if (a === null) return null;
+            return a === quizBank[idx].correctIndex
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-300 font-black'
+                : 'bg-rose-50 text-rose-700 border-rose-300 font-black';
+        }
+        function reviewExplainHtml(qItem, idx) {
+            const a = selectedOptions[idx];
+            let h = `<span class="block">${whyRight(qItem)}</span>`;
+            if (a !== null && a !== qItem.correctIndex && whyWrong(qItem, a)) {
+                h += `<span class="block mt-1.5 text-rose-700"><strong>${FB_TXT.whyWrong(FB_TXT.letters[a])}</strong> ${whyWrong(qItem, a)}</span>`;
+            }
+            return h;
+        }
+        document.head.insertAdjacentHTML('beforeend', '<style>@keyframes fbPop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}.fb-pop{animation:fbPop .25s ease-out}</style>');
+        // ===== end instant feedback =====
+
+        let curQIdx = 0;
+        let selectedOptions = new Array(quizBank.length).fill(null);
+
+        function renderQuickNav() {
+            const container = document.getElementById('quickNavGrid');
+            if (!container) return;
+
+            let gridHtml = '';
+            let answeredCount = 0;
+
+            quizBank.forEach((_, idx) => {
+                const isCurrent = curQIdx === idx;
+                const isAnswered = selectedOptions[idx] !== null;
+                if (isAnswered) answeredCount++;
+
+                let stateClass = 'bg-white text-beschool-slate border-slate-200 hover:border-beschool-orange';
+                if (isAnswered) {
+                    stateClass = navStateClass(idx);
+                }
+                if (isCurrent) {
+                    stateClass = 'bg-beschool-orange text-white border-beschool-orange ring-2 ring-orange-200 font-black';
+                }
+
+                gridHtml += `
+                    <button onclick="jumpToQuestion(${idx})" class="h-7 rounded-lg border text-[11px] flex items-center justify-center transition ${stateClass}">
+                        ${idx + 1}
+                    </button>
+                `;
+            });
+
+            container.innerHTML = gridHtml;
+            const badge = document.getElementById('quizAnsweredBadge');
+            if (badge) {
+                badge.innerText = `تمت الإجابة: ${answeredCount} / ${quizBank.length}`;
+            }
+        }
+
+        function jumpToQuestion(targetIndex) {
+            curQIdx = targetIndex;
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const qData = quizBank[curQIdx];
+            document.getElementById('activeQIndex').innerText = curQIdx + 1;
+            document.getElementById('totalQCount').innerText = quizBank.length;
+
+            renderQuickNav();
+
+            let typeBadgeColor = 'bg-orange-100 text-beschool-orange border-orange-200';
+            if (qData.type.includes('بما تفسر')) typeBadgeColor = 'bg-blue-100 text-blue-700 border-blue-200';
+            if (qData.type.includes('فكر كمهندس')) typeBadgeColor = 'bg-purple-100 text-purple-700 border-purple-200';
+            if (qData.type.includes('أسئلة التقييمات')) typeBadgeColor = 'bg-emerald-100 text-emerald-700 border-emerald-200';
+            if (qData.type.includes('الكتاب المدرسي')) typeBadgeColor = 'bg-amber-100 text-amber-800 border-amber-200';
+
+            const choicesHtml = buildChoicesHtml(qData, curQIdx);
+
+            document.getElementById('quizContainer').innerHTML = `
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-black px-2.5 py-0.5 rounded-md border ${typeBadgeColor}">
+                            <i class="fa-solid fa-tag ml-1"></i> نوع السؤال: ${qData.type}
+                        </span>
+                    </div>
+
+                    <h4 class="text-sm sm:text-base font-black text-beschool-navy leading-relaxed pt-1 text-right">
+                        ${curQIdx + 1}. ${qData.q}
+                    </h4>
+                    
+                    <div class="space-y-2 pt-1">${choicesHtml}</div>
+                    ${buildFeedbackHtml(qData, curQIdx)}
+                    
+                    <div id="quizAlert" class="hidden p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold text-right">
+                        <i class="fa-solid fa-circle-exclamation ml-1"></i> يُرجى اختيار إجابة للمتابعة!
+                    </div>
+                </div>
+            `;
+
+            const prevBtn = document.getElementById('btnPrevQ');
+            if (curQIdx > 0) prevBtn.classList.remove('hidden');
+            else prevBtn.classList.add('hidden');
+
+            const nextBtn = document.getElementById('btnNextQ');
+            if (curQIdx === quizBank.length - 1) {
+                nextBtn.innerHTML = `<span>إنهاء وحساب النتيجة</span> <i class="fa-solid fa-check-double mr-1"></i>`;
+            } else {
+                nextBtn.innerHTML = `<span>السؤال التالي</span> <i class="fa-solid fa-arrow-left mr-1"></i>`;
+            }
+        }
+
+        /* hints removed: instant feedback now shown after each answer */
+
+        function nextQuestion() {
+            if (selectedOptions[curQIdx] === null) {
+                const alrt = document.getElementById('quizAlert');
+                if (alrt) alrt.classList.remove('hidden');
+                return;
+            }
+            if (curQIdx < quizBank.length - 1) {
+                curQIdx++;
+                renderQuestion();
+            } else {
+                finalizeQuiz();
+            }
+        }
+
+        function prevQuestion() {
+            if (curQIdx > 0) {
+                curQIdx--;
+                renderQuestion();
+            }
+        }
+
+        function finalizeQuiz() {
+            let score = 0;
+            quizBank.forEach((item, idx) => {
+                if (selectedOptions[idx] === item.correctIndex) {
+                    score++;
+                }
+            });
+
+            document.getElementById('quizContainer').classList.add('hidden');
+            document.getElementById('btnPrevQ').classList.add('hidden');
+            document.getElementById('btnNextQ').classList.add('hidden');
+
+            const scoreBox = document.getElementById('quizScoreboard');
+            scoreBox.classList.remove('hidden');
+
+            const percent = Math.round((score / quizBank.length) * 100);
+            document.getElementById('quizScoreText').innerHTML = `
+                حصلت على <span class="text-beschool-orange text-lg font-black">${score} من أصل ${quizBank.length}</span> بنسبة <span class="text-emerald-600 text-lg font-black">${percent}%</span>.
+            `;
+
+            const statsElem = document.getElementById('quizStatsDetails');
+            if (statsElem) {
+                statsElem.innerText = `الإجابات الصحيحة: ${score} | غير الصحيحة أو المتروكة: ${quizBank.length - score}`;
+            }
+
+            applyTargetedFeedback(percent);
+            renderDetailedReview();
+
+            window.scrollTo({ top: 300, behavior: 'smooth' });
+        }
+
+        function applyTargetedFeedback(percent) {
+            const card = document.getElementById('motivationCard');
+            const iconContainer = document.getElementById('scoreIconContainer');
+            if (!card) return;
+
+            const name = currentStudentName || "عزيزي الطالب";
+
+            if (percent >= 95) {
+                iconContainer.className = "w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto shadow-sm";
+                iconContainer.innerHTML = '<i class="fa-solid fa-trophy"></i>';
+                card.className = "max-w-xl mx-auto p-4 sm:p-5 rounded-2xl bg-emerald-50 border-2 border-emerald-400 text-right space-y-2 shadow-xs";
+                card.innerHTML = `
+                    <div class="flex items-center gap-2 text-emerald-800 font-black text-sm sm:text-base">
+                        <i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>
+                        <span>التقدير: ممتاز (فوق 95%)</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-emerald-950 leading-relaxed font-bold">
+                        أحسنت يا ${name}، مجهود ممتاز وتركيز واضح في حل الأسئلة غير المباشرة وفهم عميق للبيانات الأولية والثانوية وطرق أخذ العينات وأنواع التحيز. حافظ على هذا المستوى الرائع دائماً.
+                    </p>
+                `;
+            } else if (percent >= 90) {
+                iconContainer.className = "w-16 h-16 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-3xl mx-auto shadow-sm";
+                iconContainer.innerHTML = '<i class="fa-solid fa-medal"></i>';
+                card.className = "max-w-xl mx-auto p-4 sm:p-5 rounded-2xl bg-blue-50 border-2 border-blue-400 text-right space-y-2 shadow-xs";
+                card.innerHTML = `
+                    <div class="flex items-center gap-2 text-blue-800 font-black text-sm sm:text-base">
+                        <i class="fa-solid fa-award text-blue-600 text-lg"></i>
+                        <span>التقدير: جيد جداً (من 90% إلى 94%)</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-blue-950 leading-relaxed font-bold">
+                        أداء طيب يا ${name}، إجاباتك تدل على استيعابك للمفاهيم الأساسية لطرق جمع البيانات. راجع النقاط البسيطة التي أخطأت فيها في القائمة بالأسفل لتصل للدرجة الكاملة.
+                    </p>
+                `;
+            } else {
+                iconContainer.className = "w-16 h-16 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-3xl mx-auto shadow-sm";
+                iconContainer.innerHTML = '<i class="fa-solid fa-book-open-reader"></i>';
+                card.className = "max-w-xl mx-auto p-4 sm:p-5 rounded-2xl bg-amber-50 border-2 border-amber-400 text-right space-y-2 shadow-xs";
+                card.innerHTML = `
+                    <div class="flex items-center gap-2 text-amber-900 font-black text-sm sm:text-base">
+                        <i class="fa-solid fa-circle-exclamation text-amber-600 text-lg"></i>
+                        <span>النتيجة: أقل من 90% — تحتاج إلى مزيد من المذاكرة</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-amber-950 leading-relaxed font-bold">
+                        يا ${name}، كانت الأسئلة تحتاج إلى تركيز وفهم دقيق، وتوضح النتيجة أنك تحتاج إلى مراجعة الشرح بتركيز أكبر وفهم الفرق بين البيانات الأولية والثانوية، والمجتمع والعينة، والمعاينة العشوائية البسيطة والطبقية، وأنواع التحيز الثلاثة. راجع مراجعة الأسئلة بالأسفل وأعد الاختبار لتثبيت المعلومة.
+                    </p>
+                `;
+            }
+        }
+
+        function renderDetailedReview() {
+            const container = document.getElementById('quizReviewList');
+            if (!container) return;
+
+            let reviewHtml = '';
+
+            quizBank.forEach((qItem, idx) => {
+                const userChoiceIdx = selectedOptions[idx];
+                const isCorrect = userChoiceIdx === qItem.correctIndex;
+                const wasAnswered = userChoiceIdx !== null;
+
+                const statusBadge = isCorrect
+                    ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-circle-check text-emerald-600"></i> إجابة صحيحة</span>'
+                    : '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-100 text-rose-800 border border-rose-200"><i class="fa-solid fa-circle-xmark text-rose-600"></i> إجابة خاطئة</span>';
+
+                const borderCardClass = isCorrect
+                    ? 'border-emerald-200 bg-white'
+                    : 'border-rose-200 bg-rose-50/20';
+
+                const userChoiceText = wasAnswered
+                    ? qItem.choices[userChoiceIdx]
+                    : 'لم تجب على هذا السؤال';
+
+                const correctAnswerText = qItem.choices[qItem.correctIndex];
+
+                reviewHtml += `
+                    <div class="p-4 rounded-xl border ${borderCardClass} text-xs sm:text-sm space-y-2.5 text-right transition">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                            <span class="font-black text-beschool-navy">السؤال ${idx + 1}: ${qItem.type}</span>
+                            ${statusBadge}
+                        </div>
+                        
+                        <p class="font-bold text-beschool-slate leading-relaxed">
+                            ${qItem.q}
+                        </p>
+
+                        <div class="space-y-1.5 pt-1">
+                            <div class="p-2.5 rounded-lg ${isCorrect ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-900 border border-rose-200'}">
+                                <strong>إجابتك:</strong> ${userChoiceText}
+                            </div>
+                            
+                            ${!isCorrect ? `
+                                <div class="p-2.5 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200">
+                                    <strong>الإجابة الصحيحة المعتمدة:</strong> ${correctAnswerText}
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 text-[11px] leading-relaxed">
+                            <strong class="text-beschool-navy block mb-0.5"><i class="fa-regular fa-lightbulb text-amber-500 ml-1"></i> التوضيح العلمي:</strong>
+                            ${reviewExplainHtml(qItem, idx)}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = reviewHtml;
+        }
+
+        function resetQuizEngine() {
+            curQIdx = 0;
+            selectedOptions = new Array(quizBank.length).fill(null);
+            document.getElementById('quizScoreboard').classList.add('hidden');
+            document.getElementById('quizContainer').classList.remove('hidden');
+            document.getElementById('btnNextQ').classList.remove('hidden');
+            renderQuestion();
+            window.scrollTo({ top: 350, behavior: 'smooth' });
+        }
+
+
+        window.onload = function () {
+            try { detectEgyptianVoiceL51(); } catch (e) { }
+            try { setPipe('good'); } catch (e) { }
+            try { renderSrc(); } catch (e) { }
+            try { renderSample(); } catch (e) { }
+            try { renderBias(); } catch (e) { }
+            try { renderSize(); } catch (e) { }
+            try { renderFlashcards(); } catch (e) { }
+            try { renderTF(); } catch (e) { }
+            try { renderMatch(); } catch (e) { }
+            try { renderFill(); } catch (e) { }
+            try { renderEssays(); } catch (e) { }
+            try { renderQuestion(); } catch (e) { }
+        };
+    </script>
+</body>
+</html>
